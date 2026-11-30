@@ -23,8 +23,9 @@ Graphs a scatterplot of implied volatilities vs strike and tenor
 \examples{
 \dontrun{
 # Plot 50 delta calls 1 month out for three tickers
-IBM;SPY;QQQ IVTS
+# From App command line: IBM;SPY;QQQ IVTS
 }
+
 }
 \seealso{
 \code{\link[=av_runShiny_addFunctions]{av_runShiny_addFunctions()}}

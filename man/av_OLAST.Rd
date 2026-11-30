@@ -23,8 +23,9 @@ Uses precomputed data from av_add_options("iv_nearest"). See data vignette for m
 \examples{
 \dontrun{
 # Last term structures for IBM and SPY
-IBM;SPY OLAST
+# From App command line: IBM;SPY OLAST
 }
+
 }
 \seealso{
 \code{\link[=av_runShiny_addFunctions]{av_runShiny_addFunctions()}}

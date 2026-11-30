@@ -23,8 +23,9 @@ Graphs Spread of first option less second option
 \examples{
 \dontrun{
 # Plot 50 delta calls 1 month out for three tickers
-IBM;SPY GPIVS
+# From App command line: IBM;SPY GPIVS
 }
+
 }
 \seealso{
 \code{\link[=av_runShiny_addFunctions]{av_runShiny_addFunctions()}}

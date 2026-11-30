@@ -1,6 +1,10 @@
 #source("./R/utilities.R")
-tver<-"0.9.2422" # Should match DESCRIPTIONS
+tver<-"0.9.25" # Should match DESCRIPTIONS
 
+
+# 0.9.25: Descriptive data
+# 0.9.244: verbosity cleanup
+# 0.9.243: Drawdowns
 # 0.9.2422: Trying to figure out timestamp as double, add decscription download
 # 0.9.24: Implied vol functions
 # 0.9.23: SSVI surface
@@ -147,6 +151,7 @@ av_make_ui <- function() {
                     span(textInput(inputId="cachedir", label="Cache Data Directory", value=the_av$cachedir),style=avsd$labelcss),
                     span(textInput(inputId="userfuncdir", label="User Functions Directory", value=the_av$userfuncdir),style=avsd$labelcss),
                     #span(textInput(inputId="extracalc_file", label="extracalc csv", value=the_av$extracalc_file),style=avsd$labelcss), ## <<--- TODO
+                    span(textInput(inputId="dbgstr", label="Debug Options", value=the_av$dbgstr),style=avsd$labelcss),
                     span(textInput(inputId="ts_colorset", label="fgts colorset", value=the_av$ts_colorset),style=avsd$labelcss),
                     span(textInput(inputId="av_dump_dir", label="AV dump Directory", value=the_av$av_dump_dir),style=avsd$labelcss),
                     selectInput(inputId="capture_av_what",label="Capture AV Data",c("none","pricesonly","noprices","all"),
@@ -165,7 +170,7 @@ av_make_ui <- function() {
                                             selected=s(the_av$logopts)),
                     selectInput(inputId="llm_model",label="LLM Model", s(avsd$defaults[var=="llm_model_list",]$value_str),
                                     selected=s(avsd$defaults[var=="llm_model_list",]$value_str)[[1]], multiple=FALSE),
-                    textInput(inputId="llm_mcp_config", label="MCP COnfig file", value=the_av$llm_mcp_config)
+                    textInput(inputId="llm_mcp_config", label="MCP Config file", value=the_av$llm_mcp_config)
                   ),
                   column(width=5,gt_output(outputId = "dumpthe"))
                   ),
@@ -273,13 +278,13 @@ av_make_server <- function() {
       }
       av_set_defaults("starttab","main")
       av_set_defaults("max_requests_per_min",as.numeric(rv$requestpace))
+      av_set_defaults("dbgstr",rv$dbgstr)
       # Add New Functions
       av_set_defaults("userfuncdir",rv$userfuncdir)
       av_runShiny_addFunctions(the_av$userfuncdir)
 
       # Set up mcp json file
       writeLines(gsub("MY_API_KEY",rv$avapikey,avsd$av_mcp_base_json), paste0(the_av$defaultcachedir,"/config.json"))
-
       save_avs_state("all",msg="sEToPTS")
       thnew <- dump_state()
       th1 <- th1[,.(nm,old=toget)][thnew,on=.(nm)][,format:=fifelse(old==toget,"","yellow")][]
@@ -300,7 +305,7 @@ av_make_server <- function() {
         if( exists("do_on_start",envir=the_av) ) {
           rm("do_on_start",envir=the_av) }
         else {
-          message_if_green(verbosity(2),"Inventory on way to tab")
+          message_if_green(verbosity("all|inven"),"Inventory on way to tab")
           updateTabsetPanel(session,"inTabset",selected=the_av$starttab)
         }
       }
@@ -335,7 +340,7 @@ av_make_server <- function() {
           quick_message("Enter a valid command", eval=nchar(rv$istr1)<=0) ) {
         return()
       }
-      #message_if(verbosity(2),"avrs(",tver,") >>>> input(",rv$istr1,") Line2:",rv$istr2, " invts:",newts)
+      message_if(verbosity("all|input"),"avrs(",tver,") >>>> input(",rv$istr1,") Line2:",rv$istr2, " invts:",newts)
       # Clear all but TS graphs
       the_av$user_feedback <- ""
       out <- list()
@@ -343,7 +348,7 @@ av_make_server <- function() {
       # reload data if necessary
       #message("  reload check: newts= ",newts," oldts: ",the_av$inv_fn_ts)
       if(newts>the_av$inv_fn_ts) {
-        message_if_red(TRUE,"RELOADING DATA updated outside the app at ",newts)
+        message_if_red(verbosity("all|state"),"RELOADING DATA updated outside the app at ",newts)
         restore_avs_state(msg="reload")
         the_av$inv_fn_ts<-newts
       }

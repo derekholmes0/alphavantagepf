@@ -52,9 +52,17 @@ av_help <- function(todo="",rv) {
   tortn <- tortn[!grepl("tblhlp",category)]
   avail_on_2 <- tortn[grepl("2$",runcode ),.(runcode2=paste0(" (",runcode,")") ,runcode =gsub("2$","",runcode))]
   tortn <- avail_on_2[tortn,on=.(runcode)][!grepl("2$",runcode)][, runcode:=paste0(runcode,fcoalesce(runcode2,"")), by=.I]
-  fn_help_gt <- tortn |> gt(groupname_col="category",row_group_as_column = TRUE) |> gt.basetheme(sizepct=80) |> cols_move_to_start(columns=c(runcode,helpstr)) |>
-                  cols_merge(columns=c(func_reqinput,func_opts), pattern = "{1}, {2}") |> cols_hide(columns=c(runcode2)) |>
-                add_colwidths("avh")
+  fn_help_gt <- tortn |> gt(groupname_col="category",row_group_as_column = TRUE) |>
+                cols_move_to_start(columns=c(runcode,helpstr)) |>
+                cols_merge(columns=c(func_reqinput,func_opts), pattern = "{1}, {2}") |>
+                add_colwidths("avh") |>
+                tab_style(style=cell_text(size="xx-small"),locations=cells_body(columns=c("func_reqinput","helpexample"))) |>
+                tab_style(style=cell_text(size="small"),locations=cells_body(columns=c("helpstr"))) |>
+                tab_style(style=cell_fill(color="lightgreen"),locations=cells_body(rows=grepl("user",func_src))) |>
+                cols_hide(columns=c(runcode2,func_src)) |>
+                gt.basetheme(sizepct=80)
+
+
   fn_help_gen_gt <- avsd$generalhelp |> gt() |> gt.basetheme(sizepct=90) |> decorate_table() |>
                   tab_style(style=cell_text(font="Courier"),locations=cells_body(columns=c("Example/Choice"))) |>
                   fmt_url(columns=HelpComment,rows=grepl("http",HelpComment),label="FinanceGraphs Parameters and Events",color="blue")
@@ -86,7 +94,7 @@ av_misc <- function(todo,rv) {
   todolist <- c(s(toupper(todo),"[ ]+"),"1")
   if(grepl("^RM",todo,ignore.case=TRUE)) {
     ts <- lapply(s(rv$assetline), \(x) kill_symbol(x))
-    message_if_red(TRUE,"Removed tickers ",rv$assetline," from price history")
+    message_if_red(verbosity("all|imp|px"),"Removed tickers ",rv$assetline," from price history")
     return( list() )
   }
   if(grepl("AV.CLS",todo)) {
@@ -115,6 +123,7 @@ av_misc <- function(todo,rv) {
 # Good
 #' @importFrom stringr str_detect
 av_gp <- function(todo,rv) {
+  drawdown_bp=rtnwindow=NULL
   todolist <- s(toupper(todo),"[ ]+",pad=1)
   func_details <- the_av$avsh_funcs[runcode==todolist[[1]],]
   wheretoput <- fifelse(stringr::str_detect(todolist[[1]],"2$"), "TS2" , "TS1")
@@ -122,9 +131,20 @@ av_gp <- function(todo,rv) {
   toplot <- data_from_list(s(rv$assetline),rv$dtstr_hist,rb$rebase,rb$rebase_window,msg_inputID="istr1")
   # Adjust if returns
   if(grepl("LR",todolist[1])) {
-    #message_if_green(verbosity(),"PLotting Log Returns")
     tseriesnm <- the_av$seriesnm
     toplot[[1]] <- toplot[[1]][,(tseriesnm):=10000*c(NA_real_,diff(log(get(tseriesnm)),1)), by=.(symbol)]
+  }
+  # Adjust if Drawdowns
+  if(grepl("DD",todolist[1])) {
+    drawdd <- toplot[[1]][,FinanceGraphs::fg_ts_to_drawdowns(.SD), by=.(symbol), .SDcols=c("timestamp",tseriesnm)]
+    toplot[[1]] <- coalesce_DT(drawdd,toplot[[1]])
+    drawdd_table <- toplot[[1]][,fg_ts_to_drawdowns(.SD,stat="table"), by=.(symbol), .SDcols=c("timestamp",tseriesnm)]
+    drawdd_table <- drawdd_table[,drawdown_bp:=10000*rtnwindow]
+    out[["GT1"]] <- drawdd_table[,.SD[order(rtnwindow)][1:10,], by=.(symbol)] |>
+                        gt() |> cols_hide(columns=c("ddno","rtnwindow")) |> cols_move_to_start(columns=c("symbol","drawdown_bp")) |>
+                        gt.basetheme(digits=0)
+    rb$grtitle <- paste0("Drawdowns: ",rb$grtitle)
+
   }
   out=list()
   if( nrow(toplot[[1]])>0) {
@@ -368,7 +388,7 @@ av_active <- function(todo,rv) {
     if("tailhedge" %in% rv$scatopts) {
       knots <- round(quantile(toplot_idx[symbol==first(symbol),]$mktrtn,c(0.2,0.8),na.rm=T),2)
       ffor  <- paste0("y~splines::bs(x,knots=c(",paste(knots,collapse=","),"),degree=1)+0")
-      message_if_red(TRUE,"ActiveTS: Using Splineset: ",ffor)
+      message_if_red(verbosity("all|func"),"ActiveTS: Using Splineset: ",ffor)
     }
     rtnscatall <- fg_scatplot(toplot_idx,"rtn ~ mktrtn + color:symbol +  point:label", "lmnoeqn",
                               tformula=formula(ffor),n_hex_switch=260*4,
@@ -479,7 +499,7 @@ av_search <- function(todo,rv) {
   src_inv <-  the_av$pxinv[grepl(src_str,symbol,ignore.case=TRUE) | grepl(src_str,name,ignore.case=TRUE)][,.(src="Inv",symbol,name,assetType=type,currency)]
   src_results<-rbindlist(list(src_list,src_tickerlist,src_inv),fill=TRUE,use.names=TRUE)
   if(nrow(src_results)<=0 | grepl("checkav",todo,ignore.case=TRUE)) {
-    message_if_red(TRUE,"Search for '",src_str,"' found nothing yet, going to Av SYMBOL_SEARCG")
+    message_if_red(verbosity("all|imp|px"),"Search for '",src_str,"' found nothing yet, going to Av SYMBOL_SEARCG")
     src_av <- av_get_pf("","SYMBOL_SEARCH",keywords=src_str) |> save_av_data("SYMBOL_SEARCH")
     src_av <- src_av[,.(symbol,name,type,region,currency,matchScore)]
     src_results<-rbindlist(list(src_results,src_results),fill=TRUE,use.names=TRUE)
@@ -504,7 +524,7 @@ av_optsearch <- function(todo,rv) {
   ochains <- find_arg(todo,"f") %||% rv$ochains
   if(!(ochains==rv$ochains)) updateTextInput(session=getDefaultReactiveDomain(),"ochains", value= ochains)
   mindelta <- find_arg(todo,"d",altno=-1) %||% rv$omindelta
-  message_if_red(verbosity()," av_optsearch ochains:: ",ochains, " mindelta: ",mindelta)
+  message_if_red(verbosity("all|func")," av_optsearch ochains:: ",ochains, " mindelta: ",mindelta)
   for (x in eqlist1) {
     theseopts <- av_get_pf(x,"HISTORICAL_OPTIONS")
     if("variable" %in% names(theseopts)) {
@@ -532,7 +552,7 @@ av_optsearch <- function(todo,rv) {
     filteredopts<- filteredopts[,symbol:=sprintf("%s %3dd %s",symbol,daysExp,type)]
     avsh_clipboard(filteredopts,"opts")
     out[["OPT1GT"]] <- filteredopts |> gt.avtheme(themeset="filteredopts", rv$assetline, rv$otodisplay)
-    message_if_red(verbosity(),"Option set comes from HISTORICAL_OPTIONS, not REALTIME")
+    message_if_red(verbosity("all|imp|px"),"Option set comes from HISTORICAL_OPTIONS, not REALTIME")
     # SUmmary
     alloi <- indta[,.(n=.N,oi=sum(open_interest)/1000, waK=sum(open_interest*strike)/sum(open_interest)),by=.(symbol,type,expiration)]
     alloi <- inspots[alloi,on=.(symbol)][,':='(waKpct=100*(waK/spot-1))]

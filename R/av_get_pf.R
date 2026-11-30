@@ -10,6 +10,7 @@
 #' @param symbolvarnm (default: `symbol`) Variable name which has the `symbol` requested.  Set to a blank string if not wanted.
 #' @param dfonerror (default: TRUE) Return an empty data.table when any error occurs
 #' @param verbose (default: FALSE) Print debug information helpful for errors.  Also copies full url to clipboard.
+#' Note that errors will still print a message on occurance.  **If verbose=`suppress` NO errors messages will be printed.**
 #' @param melted  (default: "default") String specifying when to melt, "default" is chosen by the package, "TRUE|always" always melt, "FALSE|never" never melts
 #' @param delay  (default: 0) Delay in seconds after API call, used to embed within large single-symbol calls.  **If delay <=0** then delays are scheduled to keep within the request pace specified in [avpf_set_request_pace()].
 #' @param ... Additional parameters or overrides passed to the Alpha Vantage API.
@@ -99,7 +100,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
 
     if (missing(symbol)) symbol <- NULL
     if (any(is.na(symbol))) {
-      message_if_red(TRUE,"av_get_pf: Symbol is NA, returning empty data.table")
+      message_if_red(!(verbose=="suppress"),"av_get_pf: Symbol is NA, returning empty data.table")
       return(data.table())
     }
 
@@ -147,6 +148,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
     last_delay <- the_av$lastdelay %||% 0
     new_delay <- 0
     rpm <- the_av$max_requests_per_min %||% 20
+    #message(">> rpm", rpm, " len: ",length(calls_in_last_min))
     if(delay<=0 && length(calls_in_last_min)>=rpm) {
       new_delay <- 60/as.numeric(rpm)
       message_if_green(last_delay<=0 & verbose==TRUE,"av_get_pf: Pacing ", round(new_delay,1), " second(s)")
@@ -159,7 +161,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
     content_type <- httr::http_type(response)
 
     the_av$timelist <- as.list(as.numeric(c(calls_in_last_min,Sys.time())))
-    if(verbose) {
+    if(!(verbose=="suppress")) {
         urlset = strsplit(url,"&")[[1]]
         zz=lapply(urlset, \(x) message(sprintf("%-45s",strsplit(x,"=")[[1]])))
         message("> response: ",httr::status_code(response), " type: ",content_type, "... url copied to clipboard")
@@ -178,13 +180,13 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
         content <- httr::content(response, as = "text", encoding = "UTF-8")
         content_list <- content |> jsonlite::fromJSON()
         if ("Error Message" %in% names(content_list)) {
-            message_if_red(TRUE,"av_get_pf:", content_list[[1]])
+            message_if_red(!(verbose=="suppress"),"av_get_pf:", content_list[[1]])
             return(data.frame())
         }
         # Detect good/bad call
         if (length(content_list)>0) {
           if(content_list[1] |> names() == "meta_data") {  # Good call with Metadata returned
-                message_if_green(verbosity %||% FALSE," av_get_pf: Reurning raw output; send to appropriate helper ---------------------------- ")
+                message_if_green(verbose %||% FALSE," av_get_pf: Reurning raw output; send to appropriate helper ---------------------------- ")
                 return(content_list)
             }
             else {  # Mixed results, process as best as possible
@@ -212,7 +214,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
             params <- paste(names(params_list), params_list, sep = "=", collapse = ", ")
             params <- gsub("av_fun","function",params)
             content <- content  |> paste(". API params used: ", params)
-            message_if_red(TRUE,"av_get_pf Error: ", content)
+            message_if_red(!(verbose=="suppress"),"av_get_pf Error: ", content)
             return(data.table::data.table())
         }
     }
@@ -222,15 +224,13 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
       content <- gsub("%", "",contx) |> data.table::fread(na.strings=c(".","NA","None"), tz="UTC")
       datatypes<-data.table(colnm=names(content),allna = lapply(content,\(x) all(is.na(x))),
                         coltypes=lapply(content,typeof), colclass=lapply(content,\(x) class(x)[[1]]))
-      if( nrow( tscol <- datatypes[colnm=="timestamp",] )>0 ) {
-        message(" @@@ timestamp (",av_fun,") type:  ",tscol[1,]$coltypes, " class: ",tscol[1,]$colclass )
-      }
       # COnvert all nas to doubles
       toconvert<-datatypes[coltypes=="logical" & allna==TRUE,]$colnm
       content[,(toconvert):=lapply(.SD,as.numeric),.SDcols=toconvert]
       # Adjust timestamps to correct timezone
       toconvert <- datatypes[colclass=="POSIXct",]$colnm
       content[,(toconvert):=lapply(.SD,\(x) as.POSIXct(x-the_av$NY_local_hrs,tz=Sys.timezone())),.SDcols=toconvert]
+      # Rearrange content if melted
       if((melted=="default" &  pset[1,]$outform=="melt") | (as.character(melted) %in% c("always","TRUE"))) {
         if(!(symbolvarnm %in% colnames(content))) {
           content[,c(symbolvarnm):=symbol]  # Need to do before melt
@@ -255,7 +255,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
     # Deal with permissionings messages
     if("variable" %in% names(content)) {
       if(nrow(msgset <- content[variable=="message",]) >0 ) {
-        message_if(TRUE,msgset[1,"value_str"])
+        message_if(!(verbose=="suppress"),msgset[1,"value_str"])
         return(content[])
       }
     }
@@ -278,7 +278,7 @@ df_tobasetype <- function(dta,idvar="symbol",valname="value") {  # Keep original
   dta$ltype <- sapply(dta[[valname]], \(x) readr::guess_parser(x)[[1]])
   dta <- dta[,ltype:=fcase(ltype=="character","value_str", ltype=="date","value_date",default="value_num")]
   dtatr <- dcast(dta,...~ltype,value.var=valname)
-  dta <- dtatr[,let(value_num=as.numeric(value_num),value_date=as.Date(value_date))]
+  dta <- dtatr[,let(value_num=as.numeric(value_num),value_date=as.Date(value_date,format="%Y-%m-%d"))]
   dta <- dtacopy[dta,on=cnames] # Restore value
   return(dta)
 }
@@ -330,7 +330,7 @@ av_form_param_url<- function(this_av_fn,dots,t_entitlement=NA_character_) {
     pset <- pset[nchar(value)>0,]
     missing_required = pset[get("ro")=="R" & is.na(value),] # get marginally faster
     if(nrow(missing_required)>0) {
-        message_if_red(TRUE,"av_form_param_url: ERROR ",this_av_fn," missing required parameters: ", paste0(missing_required$paramname,collapse=", "))
+        message_if_red(verbosity("all|av"),"av_form_param_url: ERROR ",this_av_fn," missing required parameters: ", paste0(missing_required$paramname,collapse=", "))
         return(NULL)
     }
     url_list <- pset[!is.na(get("value")),]

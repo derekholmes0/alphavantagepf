@@ -10,15 +10,17 @@
 #' @details
 #' Graphs times series of Implied volatilties.  By default, 50 delta 1mo options are graphed, but can be overridden in the parmaeters following the
 #' `GPIV` function, or within the asset set as shown in the examples below:
+#'
 #' @examples
 #' \dontrun{
 #' # Plot 50 delta calls 1 month out for three tickers
-#' IBM;SPY;QQQ GPIV
+#' # From App command line: IBM;SPY;QQQ GPIV
 #' # Plot  25 delta calls 2 months out for three tickers
-#' IBM;SPY;QQQ GPIV mo_2 C25
+#' # From App command line: IBM;SPY;QQQ GPIV mo_2 C25
 #' # Plot 2 month options and 1 month 25 delta options for SPY, along with 1 month 50delta default
-#' SPY,mo_2,C25;SPY,mo_1,C25;SPY GPiV
+#' # From App command line: SPY,mo_2,C25;SPY,mo_1,C25;SPY GPiV
 #' }
+#'
 #' @import alphavantagepf
 #' @import data.table
 #' @importFrom FinanceGraphs fgts_dygraph
@@ -58,11 +60,13 @@ av_GPIV <- function(todo,rv) {
 #' @seealso [av_runShiny_addFunctions()]
 #' @details
 #' Graphs Spread of first option less second option
+#'
 #' @examples
 #' \dontrun{
 #' # Plot 50 delta calls 1 month out for three tickers
-#' IBM;SPY GPIVS
+#' # From App command line: IBM;SPY GPIVS
 #' }
+#'
 #' @import alphavantagepf
 #' @import data.table
 #' @importFrom FinanceGraphs fgts_dygraph
@@ -102,11 +106,13 @@ av_GPIVS <- function(todo,rv) {
 #' @seealso [av_runShiny_addFunctions()]
 #' @details
 #' Graphs a scatterplot of implied volatilities vs strike and tenor
+#'
 #' @examples
 #' \dontrun{
 #' # Plot 50 delta calls 1 month out for three tickers
-#' IBM;SPY;QQQ IVTS
+#' # From App command line: IBM;SPY;QQQ IVTS
 #' }
+#'
 #' @import alphavantagepf
 #' @import data.table
 #' @importFrom FinanceGraphs fgts_dygraph
@@ -136,11 +142,13 @@ av_IVTS <- function(todo,rv) {
 #' @seealso [av_runShiny_addFunctions()]
 #' @details
 #' Uses precomputed data from av_add_options("iv_nearest"). See data vignette for managing the options data stream.
+#'
 #' @examples
 #' \dontrun{
 #' # Last term structures for IBM and SPY
-#' IBM;SPY OLAST
+#' # From App command line: IBM;SPY OLAST
 #' }
+#'
 #' @import alphavantagepf
 #' @import data.table
 #' @importFrom stats cor quantile
@@ -199,7 +207,7 @@ av_OLAST <- function(todo,rv) {
 #' @examples
 #' \dontrun{
 #' # Last term structures for IBM and SPY
-#' AV.OINV
+#' # From App command line: AV.OINV
 #' }
 #' @importFrom stats sd
 av_OINV <- function(todo,rv) {

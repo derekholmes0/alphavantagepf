@@ -7,7 +7,7 @@ update_tickerlists <- function(reallydoingthis=TRUE,reset=FALSE) {
   if(reallydoingthis==FALSE || (the_av$avapikey %||% "NOT_SET") =="NOT_SET") { return() }
   if(reset==TRUE || is.null(the_av$tickerlist) ) {
     the_av$tickerlist <- data.table()
-    message_if_red(verbosity(),"Resetting ticker lists  at ",format(Sys.time(),"%d-%H:%M%:S"))
+    message_if_red(verbosity("all|list"),"Resetting ticker lists  at ",format(Sys.time(),"%d-%H:%M%:S"))
   }
   # Tickers
   if(the_av$avapikey=="YOUR_API_KEY") {
@@ -33,7 +33,7 @@ update_tickerlists <- function(reallydoingthis=TRUE,reset=FALSE) {
     listings <- listings[,name:=stringr::str_squish(name)][]
   }
   the_av$listings <- listings
-  message_if_red(verbosity(),"Reconstructed index (",nrow(indexlist),"), crypto (",nrow(cryptolist),
+  message_if_red(verbosity("all|list"),"Reconstructed index (",nrow(indexlist),"), crypto (",nrow(cryptolist),
             "), and listing status (",nrow(the_av$listings),") lists at ",format(Sys.time(),"%d-%H:%M%:S"))
   save_avs_state("the,nonpx",msg="updatetickers") # must use all with any inventory data
 }
@@ -187,7 +187,7 @@ get_inv <- function(tickerlist=NULL,override_symset=NULL) {
 # ------------------------------------------------------------------ PRICES
 #' @importFrom stats median
 manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=NULL, addlive=FALSE, force=FALSE, delay=0.1) {
-  symbol=beg_dt=medgap=i.enddt=NULL
+  symbol=beg_dt=medgap=i.enddt=volume=NULL
   # Determine dates needed
   dtstoget <- gendtstr(dtstr,rtn="list") # Dates to get
   if(nrow(the_av$pxinv)>0 & is.null(substitute_data) & is.null(substitute_symset)) {
@@ -197,7 +197,7 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
       earlystarts <- edates[beg_dt>dtstoget[1],]
       if(nrow(earlystarts)>0) {
         force <- TRUE
-        message_if(verbosity(),"av_one_px(",paste0(earlystarts$symbol,collapse=" "),"): Start Date requested earlier than series start, redownloading ")
+        message_if(verbosity("all|data"),"av_one_px(",paste0(earlystarts$symbol,collapse=" "),"): Start Date requested earlier than series start, redownloading ")
       }
       dtstoget[1] <- min(edates$end_dt)
     }
@@ -235,7 +235,7 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
     }
     else { # DOwnloadable, but one at a time
       if(nrow(symset)<=0) {
-          message_if_red(verbosity(),"av_one_px(",inticker,") Not Found Anywhere")
+          message_if_red(TRUE,"av_one_px(",inticker,") Not Found Anywhere")
           return("ERROR: cannot find ticker")
       }
       tickertype <- symset[1,]$type
@@ -243,7 +243,7 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
         src <- "userdata"
         lastinv <- the_av$pxinv[symbol==inticker,]
         daysmissing <- as.numeric(dtstoget[2]-lastinv$end_dt)
-        message_if_red(verbosity(),"avs_update(",inticker,") is User data that is  ",daysmissing," days out of date; Update outside of ShinyApp")
+        message_if_red(verbosity("all|px|imp"),"avs_update(",inticker,") is User data that is  ",daysmissing," days out of date; Update outside of ShinyApp")
         return(tortn[, ':='(minadddt=lastinv$beg_dt, maxadddt=lastinv$end_dt)][])
       }
       else {
@@ -251,7 +251,7 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
         dta <- av_get_pf(inticker,avfun,outputsize=fifelse(nbdays<=20 & !force,"compact","full"),verbose=FALSE)
         if(nrow(dta)<=0) {
           tortn <-paste0("ERROR: ",inticker," returns no price data")
-          message_if_red(TRUE,tortn)
+          message_if_red(verbosity("all|px|imp"),tortn)
           return(tortn)
         }
         dta <- dta |> save_av_data(avfun)
@@ -274,14 +274,14 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
     dta <- DTUpsert(dta,livedta,c("symbol","timestamp"),fill=TRUE)
   }
   if(nrow(dta)>0) {
-    #message_if_green(TRUE," >> av_one_px(",inticker," @ ",Sys.time(),"): Last:",paste(dta[timestamp==max(timestamp),][,.(close,volume)],collapse=","))
+    message_if_green(verbosity("all|px")," >> av_one_px(",inticker," @ ",Sys.time(),"): Last:",paste(dta[timestamp==max(timestamp),][,.(close,volume)],collapse=","))
     the_av$pxd <- DTUpsert(the_av$pxd,dta,c("symbol","timestamp"),fill=TRUE)
     if(nrow(the_av$pxinv)>0) {
       the_av$pxinv[dta[,.(enddt=max(timestamp)),by=.(symbol)],end_dt:=i.enddt,on=.(symbol)]
     } # If not, will get created later
     save_avs_state("fst,the",alt_fst_set="pxd") # New 10/23
   }
-  message_if(verbosity(),"av_one_px(",paste_trunc(tortn$symbol)," @ ",src,") ", outmsg)
+  message_if(verbosity("all|px|imp"),"av_one_px(",paste_trunc(tortn$symbol)," @ ",src,") ", outmsg)
   return(tortn)
 }
 
@@ -296,6 +296,7 @@ manage_earn <- function(tickerdt, substitute_earn=NULL, substitute_earnest=NULL,
   todo=ts=horizon=eps_estimate_average=assetType=NULL
   called_from_console <- as.character(sys.call(-1)[[1]])
   src<-outmsg<-""; rtniv<-data.table()
+  if(nrow(tickerdt)<=0) { return() }
   earntickers <- the_av$listings[assetType=="Stock",][tickerdt,on=.(symbol),nomatch=NULL]
   if(nrow(earntickers)<=0) { return() }
   # Kick out bad tickers
@@ -309,14 +310,14 @@ manage_earn <- function(tickerdt, substitute_earn=NULL, substitute_earnest=NULL,
     alreadyhave_earn <-the_av$earn[earntickers,on=.(symbol),nomatch=NULL][,.(age=as.numeric(Sys.Date()-max(ts,na.rm=T))),by=.(symbol)][,
                                       todo:=fcase(age<=the_av$maxage_earn_days,"skip",default="get")][]
     skipped_tickers <- alreadyhave_earn[todo=="skip",]$symbol
-    message_if(verbosity() && length(skipped_tickers)>0,"Earnings Skipping ",length(skipped_tickers), " of ",n_beg," with age<=",the_av$maxage_earn_days)
+    message_if(verbosity("all|px|imp") && length(skipped_tickers)>0,"Earnings Skipping ",length(skipped_tickers), " of ",n_beg," with age<=",the_av$maxage_earn_days)
     earntickers <- earntickers[!data.table(symbol=skipped_tickers),on=.(symbol)]
   }
   if(nrow(the_av$earnest)>0 && is.null(substitute_earnest)  & nrow(earntickers)>0) {
     alreadyhave_earnest <-the_av$earnest[earntickers,on=.(symbol),nomatch=NULL][,.(age=as.numeric(Sys.Date()-max(ts,na.rm=T))),by=.(symbol)][,
                                          todo:=fcase(age<=the_av$maxage_earn_days,"skip",default="get")][]
     skipped_tickers <- alreadyhave_earnest[todo=="skip",]$symbol
-    message_if(verbosity() && length(skipped_tickers)>0,"Earnings Estimates Skipping ",length(skipped_tickers), " of ",n_beg," with age<=",the_av$maxage_earn_days)
+    message_if(verbosity("all|px|imp") && length(skipped_tickers)>0,"Earnings Estimates Skipping ",length(skipped_tickers), " of ",n_beg," with age<=",the_av$maxage_earn_days)
     earntickers <- earntickers[!data.table(symbol=skipped_tickers),on=.(symbol)]
   }
   if( nrow(earntickers)>0) {
@@ -365,8 +366,8 @@ manage_earn <- function(tickerdt, substitute_earn=NULL, substitute_earnest=NULL,
       outmsg <- paste0(outmsg, " adds ",nrow(earn_fwd), " fwd earnings")
     }
     if( grepl("adds",outmsg) ) save_avs_state("the")
-    message_if_green(verbosity(),"earnings(",paste_trunc(earntickers$symbol),") from ",src, outmsg)
-    message_if_red(src=="","manage_earn: No tickers to update.  Have they been priced?")
+    message_if_green(verbosity("all|px"),"earnings(",paste_trunc(earntickers$symbol),") from ",src, outmsg)
+    message_if_red(src=="" & verbosity("all|px|imp"),"manage_earn: No tickers to update.  Have they been priced?")
   }
   return(rtniv)
 }
@@ -397,14 +398,15 @@ restore_avs_state <- function(todo="all",skip=FALSE,msg="",lazyloadnames="") {
   if(grepl("all|px",todo)) {
     fst_names <- setdiff( names(the_av$fn_list), "nonfst")
     fst_names <- setdiff(fst_names,s(avsd$defaults[var=="fn_list_lazy",]$value_str))
-    rtn <- lapply(fst_names, \(x) {
-      assign(x, fst::read_fst(the_av$fn_list[[x]], as.data.table=TRUE), envir=the_av) # pxd, earn to fst
+    rtn <- lapply(fst_names, \(x)
+      if( file.exists( the_av$fn_list[[x]] )) {
+          assign(x, fst::read_fst(the_av$fn_list[[x]], as.data.table=TRUE), envir=the_av) # pxd, earn to fst
     })
   }
   if(grepl("lazy",todo)) { # If not valid name, just ignore
     valid_lazy_names <- s(avsd$defaults[var=="fn_list_lazy",]$value_str)
     if(length(s(lazyloadnames))<=0) { lazyloadnames <- valid_lazy_names }
-    message_if_green(the_av$dbglvl>1,"restore_avs_state restoring lazy loaded datasets ",s(lazyloadnames))
+    message_if_green(verbosity("all|state"),"restore_avs_state restoring lazy loaded datasets ",s(lazyloadnames))
     rtn <- lapply(intersect(s(lazyloadnames),valid_lazy_names),  \(x) {
       if(file.exists(the_av$fn_list[[x]])) {
         assign(x, fst::read_fst(the_av$fn_list[[x]], as.data.table=TRUE), envir=the_av) # pxd, earn to fst
@@ -417,11 +419,11 @@ restore_avs_state <- function(todo="all",skip=FALSE,msg="",lazyloadnames="") {
   if(nchar(the_av$av_dump_dir %||% "")>0) {
     avdatafn <- paste0(the_av$av_dump_dir,"/av_download.RD")
     if(grepl("all|capture",todo) & file.exists(avdatafn)) {
-      message_if_green(verbosity(),"Loading cumulative capture data from ",avdatafn)
+      message_if_green(verbosity("all|capture"),"Loading cumulative capture data from ",avdatafn)
       load(avdatafn,envir=the_av)
     }
   }
-  message_if_green(verbosity() & the_av$dbglvl>=2,"Restored state (",todo,") from ",the_av$cachedir, " ",msg)
+  message_if_green(verbosity("all|state"),"Restored state (",todo,") from ",the_av$cachedir, " ",msg)
   return(NULL)
 }
 
@@ -462,9 +464,8 @@ save_avs_state <- function(todo="all",msg="", alt_fst_set=NULL, ts_update=TRUE) 
     save(list=unames,envir=the_av,file=the_av$constants_fn)
     shortmsg <- paste(shortmsg,"const")
   }
-  create_msg<- fcoalesce( verbosity() && the_av$dbglvl>=2, TRUE)
   msg_out <- paste0("Save State (",todo,") or (",shortmsg,") from '",msg,"' at ",format(Sys.time(),"%d-%H:%M%:S"))
-  message_if_green(create_msg,msg_out)
+  message_if_green(verbosity("all|state"),msg_out)
   return(msg_out)
 }
 
@@ -501,19 +502,18 @@ save_av_data <- function(indta, in_av_fun) {
                       default=""
                       )
   if(nchar(skipreason)>0 & !(skipreason=="none")) {
-    # debug>> message_if(verbosity(),"save_av_data(",in_av_fun,") : Skipping save data (",skipreason,")")
     return(indta)
   }
   # Special events
   # Is Valid FUnciton
   if(!(in_av_fun %in% av_funcmap$av_fn || in_av_fun=="savenow")) {
-    message_if_red(TRUE,"save_av_data: Invalid function name: ",in_av_fun, " must be valid AV call")
+    message_if_red(verbosity("all|imp"),"save_av_data: Invalid function name: ",in_av_fun, " must be valid AV call")
     return(indta)
   }
   is_price_data <-  grepl("TIME_SERIES|FX_DAILY|DIGITAL_CURRENCY",in_av_fun)
   # No technical analysis
   if(av_funcmap[av_fn==in_av_fun,.SD[1]]$category=="ta") {
-    message_if_red(verbosity(),"save_av_data: Technical analysis data",in_av_fun, " not saved")
+    message_if_red(verbosity("all|ta"),"save_av_data: Technical analysis data",in_av_fun, " not saved")
     return(indta)
   }
   cpy_indta <- copy(indta)[,let(load_ts=Sys.time())]  # Need to copy in case colnames are changed susequent to call
@@ -527,23 +527,23 @@ save_av_data <- function(indta, in_av_fun) {
 
   if(nchar(savingcode)>0 & nrow(cpy_indta)>0) {
     if(!exists("av_download",envir=the_av) & file.exists(avdatafn)) {
-      message_if_green(verbosity(),"Loading cumulative capture data from ",avdatafn)
+      message_if_green(verbosity("all|cap"),"Loading cumulative capture data from ",avdatafn)
       load(avdatafn,envir=the_av)
     }
     the_av$av_download[[in_av_fun]] <- the_av$av_download[[in_av_fun]] %||% data.table()
     if(the_av$capture_av_update=="cum") {
       the_av$av_download[[in_av_fun]] <- rbindlist(list(the_av$av_download[[in_av_fun]], cpy_indta),fill=TRUE)
-      message_if_green(verbosity(),"ADD ",nrow(cpy_indta), " ", savingcode, " rows to ",avdatafn)
+      message_if_green(verbosity("all|cap"),"ADD ",nrow(cpy_indta), " ", savingcode, " rows to ",avdatafn)
     }
     else {  # Update
       the_av$av_download[[in_av_fun]] <- DTUpsert(the_av$av_download[[in_av_fun]], cpy_indta, dtakeys)
-      message_if_green(verbosity(),"UPSERT ",nrow(cpy_indta), " rows ", savingcode, " to ",avdatafn)
+      message_if_green(verbosity("all|cap"),"UPSERT ",nrow(cpy_indta), " rows ", savingcode, " to ",avdatafn)
     }
   }
 
   if ("SaveEveryAVCall" %in% the_av$capture_av_save || "SaveNowOnOptUpdate" %in% the_av$capture_av_save) {
     save(av_download,file=avdatafn,envir=the_av)
-    message_if_green(verbosity(),"Saving results of ",in_av_fun," call  to ",avdatafn, " now at ",
+    message_if_green(verbosity("all|cap"),"Saving results of ",in_av_fun," call  to ",avdatafn, " now at ",
                      file.info(avdatafn)$size/1000, "kB")
     if("SaveNowOnOptUpdate" %in% the_av$capture_av_save) {
       the_av$capture_av_save <- setdiff(the_av$capture_av_save,"SaveNowOnOptUpdate")

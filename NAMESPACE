@@ -2,6 +2,7 @@
 
 export(av_add_analytic)
 export(av_add_assetgroups)
+export(av_add_descriptives)
 export(av_add_earn)
 export(av_add_options)
 export(av_add_px)
@@ -116,6 +117,7 @@ importFrom(stats,
   dnorm,
   formula,
   median,
+  na.omit,
   optim,
   plogis,
   quantile,

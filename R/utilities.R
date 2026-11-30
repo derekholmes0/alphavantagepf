@@ -26,10 +26,6 @@ paste_trunc <- function(x,nlen=10) {
 }
 
 
-#' @noRd
-dump_hash<-function(out) {
-  u1=lapply(names(out), \(x) message("out[",x,"]: ",paste(class(out[[x]]),collapse=",")))
-}
 
 #' @noRd
 find_col_bytype <- function(indt,typeoffn,firstonly=TRUE,takeout=NA_character_) {

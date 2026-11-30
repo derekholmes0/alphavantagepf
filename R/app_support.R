@@ -46,7 +46,7 @@ form_symset <- function(tickers, force=FALSE, typegrep="*",delay=0) {
                                                                                                          .(symbol,type=fifelse(assetType=="Stock","Equity",assetType),name,currency="USD",matchScore=1,list_ts)]
   newtickers <-setdiff(newtickers,symnew_eq_inlistings$symbol)
   symnew_eq_nonus <- rbindlist(lapply(grepv("\\.([A-Z]{3})$",newtickers), \(x) {
-    message_if_green(verbosity(), "Checking for international equities: trying av('SYMBOL_SEARCH')")
+    message_if_green(verbosity("all|px|list"), "Checking for international equities: trying av('SYMBOL_SEARCH')")
     if(nrow(z1 <- av_get_pf("","SYMBOL_SEARCH",keywords=x,delay=delay))<=0) {
       message_if_red(TRUE,"Alphavantage cannot find  ",x,", so assuming to be a user series.  Please reconsider renaming")
       return(data.table(symbol=x,matchScore=0))
@@ -117,7 +117,7 @@ av_determine_output_locs <- function(inlist,location="MAIN") {
   telements <- avsd$avsh_elements
   if(length(names(inlist))>0) {
     if(length(  invalid_ids <- setdiff(names(inlist),telements$outname) )>0 ) {
-      message_if_red(TRUE,"Invalid output elements: ",invalid_ids, " are being dropped")
+      message_if_red(verbosity("all|func|imp"),"Invalid output elements: ",invalid_ids, " are being dropped")
     }
     return(intersect(names(inlist),telements$outname))
   }
@@ -150,12 +150,11 @@ find_rebasecode <- function(todo,default_window=the_av$dtstr_hist) {
   ts_rebase <- switch(lastchar, "I"="start","D"="focus") %||% "none"
   dtstr_window <- default_window
   if(ts_rebase=="focus") {
-    if(length(todolist)<2) { message_if_red(verbosity(),"Rebasing date not specified, dedaulting to start") }
+    if(length(todolist)<2) { message_if_red(verbosity("all|px|func"),"Rebasing date not specified, dedaulting to start") }
     else { dtstr_window<- todolist[[2]]  }
   }
   dtstr_window <- find_arg(todo,"w") %||% dtstr_window
   ts_title <- switch(lastchar, "I"="Index","D"=paste("Index centered at",dtstr_window),"R"="LogReturns (bp)") %||% "Prices"
-  #message_if_green(verbosity(),paste("rebase",ts_rebase,"rebase_window",dtstr_window,"func",actual_func))
   return(list("rebase"=ts_rebase,"rebase_window"=dtstr_window,"func"=actual_func,"grtitle"=ts_title))
 }
 
@@ -193,9 +192,8 @@ set_list <- function(listtodo,tlist,instr,session) {
   return(rtnmsg)
 }
 
-verbosity <- function(level=1) {
-  verbosity_str <- fcase(level>=1,"verbose",level>=2,"debug",default="NotGonnaPrint")
-  return( grepl(verbosity_str,the_av$logopts) )
+verbosity <- function(verbosity_str="NONE") {
+  return((verbosity_str=="dbg") || ("verbose" %in% s(the_av$logopts) & grepl(verbosity_str,the_av$dbgstr,ignore.case=TRUE)))
 }
 
 # =====================-==============================================================================
@@ -224,7 +222,7 @@ get_one_ts <- function(assets,rebase,datestring,dtstr_window) {
   rebasedt <- fcase(rebase=="start",paste0(format(toplot[1,]$timestamp,"%Y-%m-%d"),",100"),
                     rebase=="focus",paste0(format(max(toplot[1,]$timestamp,gendtstr(dtstr_window,rtn="first")),"%Y-%m-%d"),",100"),
                     default="")
-  #message_if_green(verbosity(),"get_one_ts(",paste0(assets,collapse=" "),") retrieves ",nrow(toplot), " rows up to ",as.Date(max(toplot$timestamp)))
+  message_if_green(verbosity("all|px"),"get_one_ts(",paste0(assets,collapse=" "),") retrieves ",nrow(toplot), " rows up to ",as.Date(max(toplot$timestamp)))
   return(list(toplot,rebasedt))
 }
 
@@ -372,12 +370,12 @@ getNews<-function(x,nArticles=50,minabssent=0,newsfilter=list(),newsagrep="",max
   news0 <- av_get_pf(x,"NEWS_SENTIMENT",limit=floor(nArticles)) |>  save_av_data("NEWS_SENTIMENT")
   news1 <- news0 |> av_extract_df("feed",empty_dt_onerror=TRUE)
   if(nrow(news1)<=1) {
-    message_if_red(verbosity(),"getNews: No News for ",x)
+    message_if_red(verbosity("all|func"),"getNews: No News for ",x)
     return(data.table())
   }
   if(nchar(newsagrep)>0) {
       keepitems <-!grepl(newsagrep,news1$title,ignore.case = TRUE) & !grepl(newsagrep,news1$source,ignore.case = TRUE)
-      message_if_red(verbosity(),"News filtered out ",nrow(news1)-sum(keepitems), " Stories")
+      message_if_red(verbosity("all|func"),"News filtered out ",nrow(news1)-sum(keepitems), " Stories")
       news1 <- news1[keepitems]
   }
   news1[,age:=difftime(Sys.time(),time_published)]

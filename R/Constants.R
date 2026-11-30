@@ -1,8 +1,8 @@
 #' Extract data from Alpha Vantage retuned data
 #'
 #' @name av_reset_defaults
-#' @param fileopts (default: TRUE)  If TRUE, then remove all files and subdirectories
-#' @param keep_apikeys (default: FALSE) Keep whatever API keys are stored
+#' @param fileopts (default: FALSE)  If TRUE, then remove all files and subdirectories
+#' @param keep_apikeys (default: TRUE) Keep whatever API keys are stored
 #' @param resetgrep (default "*") Only reset grepped default variables
 #' @returns No return
 #' @details Resets [av_runShiny()] defaults to original (newly installed) state
@@ -13,7 +13,7 @@
 #' }
 #'
 #' @export
-av_reset_defaults <- function(fileopts=TRUE,keep_apikeys=FALSE,resetgrep="*") {
+av_reset_defaults <- function(fileopts=FALSE,keep_apikeys=TRUE,resetgrep="*") {
   var=vartype=NULL
   defaultdf <-avsd$defaults[grepl(resetgrep,var)]
   if(keep_apikeys) {
@@ -34,35 +34,39 @@ av_reset_defaults <- function(fileopts=TRUE,keep_apikeys=FALSE,resetgrep="*") {
       assign(ivarnm, defaultdf[i,get(paste0("value_",ivartype))], envir=the_av)
     }
   }
-  # Tables that will get modified by users
-  the_av$assetgroups <- data.table(listnm=c(rep("defaultIdx",3)),ticker=c("SPY","QQQ","DIA"), weight=c(0.34,0.33,0.33))
-  the_av$avsh_funcs <- copy(avsd$def_avsh_funcs)
-  # Cached datasets: Non FST, need to be initialized
-  newdt <- lapply( s(avsd$defaults[var=="inv_otherdt",]$value_str), \(x) assign(x,data.table(),envir=the_av))
+  # Tables that will get modified by users; keep whats there if exists
+  if(!("assetgroups" %in% names(the_av)) ) {
+    the_av$assetgroups <- data.table(listnm=c(rep("defaultIdx",3)),ticker=c("SPY","QQQ","DIA"), weight=c(0.34,0.33,0.33))
+  }
+  if(!("avsh_funcs" %in% names(the_av)) ) {
+    the_av$avsh_funcs <- copy(avsd$def_avsh_funcs)
+  }
+  # Cached datasets: need to be initialized if not already there
+  all_dt <- c(s(avsd$defaults[var=="inv_otherdt",]$value_str), s(avsd$defaults[var=="fn_list_fst",]$value_str))
+  newdt <- lapply( all_dt,
+                   \(x) if( !(x %in% names(the_av))) { assign(x,data.table(),envir=the_av) }
+                   else { message("Keeping existing ",x)})
 
-  # Cached datasets: FST
-  #fst_dt <- gsub("_fn","",avsd$defaults[vartype=="cache" & grepl("fst$",value_str),]$var)
-  lapply(s(avsd$defaults[var=="fn_list_fst",]$value_str), \(x) assign(x, data.table(), envir=the_av))
+  # Cached datasets: FST, no matter what
   av_set_caching_directories()
-
+  save_avs_state("the")
   # Move files if you need
   if(fileopts==TRUE) {
     file.remove(the_av$constants_fn)
     unlink(the_av$defaultcachedir, force=TRUE,recursive=TRUE)
     unlink(the_av$cachedir, force=TRUE,recursive=TRUE)
   }
-  message_if_red(TRUE,"Filling in app defaults")
+  message_if_red(TRUE,"av_reset_defaults: Filling in app defaults")
 }
 
 # One time or many
 av_set_defaults <- function(optnm=NULL,optval=NULL,savetoconstants=FALSE) {
   if(!is.null(optnm) & !is.null(optval)) {
-    #message_if(verbosity(),"av_set_defaults> ",optnm,"<-",optval) # tooo verbose
     assign(optnm,optval,envir=the_av) # For some reason, pasing NA into optval destroys any previous changes to the_av
   }
   if(savetoconstants==TRUE) {
     save(list=ls(envir=the_av),envir=the_av,file= the_av$constants_fn)
-    message("Saving constants to ",the_av$constants_fn)
+    message_if(verbosity("all"),"av_set_defaults: Saving constants to ",the_av$constants_fn)
   }
   return(optval)
 }

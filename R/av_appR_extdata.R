@@ -39,7 +39,7 @@
 #' @importFrom stats setNames
 #' @export
 av_add_px <- function(indta=NULL,assettypes=NULL,equitylist=NULL,dtstr="-30y::") {
-  av_load_shinydata(verbose=FALSE, addfuncs=FALSE)
+  av_load_shinydata(addfuncs=FALSE)
   if(!is.null(assettypes)) {
     assettypes <- as.data.table(assettypes)[,symbol:=toupper(symbol)] }
   if(!is.null(indta)) {
@@ -64,7 +64,7 @@ av_add_px <- function(indta=NULL,assettypes=NULL,equitylist=NULL,dtstr="-30y::")
     symbolset <- s(equitylist)
   }
   else {
-    message_if_red(TRUE,"av_add_px: without any data or an equitylist, have nothing to do")
+    message_if_red(verbosity("all|px|imp"),"av_add_px: without any data or an equitylist, have nothing to do")
     return()
   }
   # need (symbol=TICKER,type="user",currency="USD",name=TICKER)
@@ -97,13 +97,13 @@ av_add_px <- function(indta=NULL,assettypes=NULL,equitylist=NULL,dtstr="-30y::")
 #' @export
 av_add_earn <- function(substitute_earn=NULL,substitute_earnest=NULL,equitylist=NULL,delay=0) {
   # Age taken care of by manage_earn
-  av_load_shinydata(verbose=FALSE, addfuncs=FALSE)
+  av_load_shinydata(addfuncs=FALSE)
   symset <- list()
   if(!is.null(substitute_earn) && length(symset)<=0) { symset <- unique(substitute_earn$symbol) }
   if(!is.null(substitute_earnest) && length(symset)<=0) { symset <- unique(substitute_earnest$symbol) }
   if(!is.null(equitylist) && length(symset)<=0) { symset <- unique(s(equitylist)) }
   if(length(symset)<=0) {
-    message_if_red(TRUE,"av_add_earn cannot find any symbols")
+    message_if_red(verbosity("all|imp|px"),"av_add_earn cannot find any symbols")
     return(NULL)()
   }
   rtnpx <- the_av$pxinv[data.table(symbol=symset),on=.(symbol)][,.(symbol,type)][type=="Equity",]
@@ -115,42 +115,101 @@ av_add_earn <- function(substitute_earn=NULL,substitute_earnest=NULL,equitylist=
 
 #' Add Descriptive Data
 #'
-#' @name av_add_des
+#' @name av_add_descriptives
 #' @title Add or download Descriptive Data
 #' @description Adds descriptive data to [av_runShiny()] internal data by download
 #' @param equitylist (default NULL)  A list with tickers for which to retrieve earnings (from AlphaVantage)
 #' If NULL, downloads data for all tickers in Price history
-#' If "all_in_
-#' @param delay (default 0)  A numeric value specifying delay between Alphavantage calls (in seconds)
-#' @returns Data.table with summary of downloaded or added earnings
+#' If "all_in_listings", downloads data for all listings.  **Note this will take a very long time. COnsider breaking it up**
+#' If "all_prev" redownloads all data wwith valid dexcriptive information previously downloaded
+#' if "burst", downloads listings for which Alphavantage thought there was a burst pattern.
+#' If a list, only those in list will be updated
+#' @param maxage (default: 0) Maxmium number of days since last downloaded to skip reloading
+#' @param flush_freq (default: 500) Number of consecutive calls between disk saves
+#' @param n_holdings (default: 15) Number of top holdings (by weight) for ETFs to save
+#' @returns Summary of what was added
 #' @seealso [av_runShiny()]
-#' @details Entire set of columns from [av_get_pf()] can be added. First date column renamed to `timestamp`.
-#' If just assetypes is given, the function downloads earnings as needed (respecting maximum age parameters defined
-#' in the app's `AVOPTS` tab.)
-#' **Note that price data must always be added first**
+#'
 #' @examples
 #' \dontrun{
 #' # To add earnings for a set of tickers
-#' av_load_shinydata()  # Make sure most recent data is loaded
-#' av_add_earn(equitylist=data.table(symbol=c("IBM","GS")))
+#' av_add_descriptives(c("SPY","QQQ"))
 #' }
+#'
+#' @importFrom stats na.omit
 #' @export
-av_add_earn <- function(substitute_earn=NULL,substitute_earnest=NULL,equitylist=NULL,delay=0) {
-  # Age taken care of by manage_earn
-  av_load_shinydata(verbose=FALSE, addfuncs=FALSE)
-  symset <- list()
-  if(!is.null(substitute_earn) && length(symset)<=0) { symset <- unique(substitute_earn$symbol) }
-  if(!is.null(substitute_earnest) && length(symset)<=0) { symset <- unique(substitute_earnest$symbol) }
-  if(!is.null(equitylist) && length(symset)<=0) { symset <- unique(s(equitylist)) }
-  if(length(symset)<=0) {
-    message_if_red(TRUE,"av_add_earn cannot find any symbols")
-    return(NULL)()
+av_add_descriptives <- function(equitylist=NULL, maxage=0, n_holdings=15,  flush_freq=500) {
+  # Notes to add new fst: 1) Add desc to avsd$defaults[var=="fn_list"], 2) av_reset_defaults("des")
+  assetType=status=ts=maxts=tat=description=NULL
+  avpf_set_request_pace(50)
+  av_load_shinydata(addfuncs=FALSE)
+  s_eql <- as.vector(na.omit(s(equitylist)))
+  list_to_get <- the_av$listings[data.table(assetType=s("ETF;Stock")), on=.(assetType)][status=="Active",]
+  if(is.null(equitylist)) {
+    list_to_get <- list_to_get[the_av$pxinv[,.(symbol)], on=.(symbol)][!is.na(assetType),]  }
+  else if(s_eql[1]=="burst") {
+    list_to_get <- list_to_get[the_av$des[grepl("Burst pattern",value_str),.(symbol)], on=.(symbol)]
+    message_if_red(TRUE,"Retrying ",nrow(list_to_get), " symbols that may have been rejected by Alphavantage")
   }
-  rtnpx <- the_av$pxinv[data.table(symbol=symset),on=.(symbol)][,.(symbol,type)][type=="Equity",]
-  rtniv <- manage_earn(rtnpx,substitute_earn=substitute_earn,substitute_earnest=substitute_earnest,delay=delay)
-  the_av$pxinv <- DTUpsert(the_av$pxinv, get_inv(symset), c("symbol"),fill=TRUE)
-  save_avs_state("px",msg="av_add_earn",ts_update=FALSE)
-  return(rtniv)
+  else if(s_eql[1]=="all_prev") {
+    tmpdt <- data.table(symbol=unique(the_av$des[!value_str=="Nothing Returned",]$symbol))
+    list_to_get <- list_to_get[tmpdt,on=.(symbol)]
+  }
+  else if(s_eql[1]=="all_in_listings") {
+    message_if_red(TRUE,"Requesting ALL listings... Go watch Dr Zhivago....")
+  }
+  else if(is.vector(s_eql)) {
+    list_to_get <- list_to_get[data.table(symbol=s_eql), on=.(symbol)]   }
+  else {
+    message_if_red(TRUE,"Warnings all of ",nrow(list_to_get)," will be attempted")
+    }
+
+  if( "des" %in% names(the_av) && nrow(the_av$des)>0 ) {
+    des_inv <- the_av$des[,.(maxts=max(ts)), by=.(symbol)]
+    list_to_get <- des_inv[list_to_get,on=.(symbol)][is.na(maxts) | maxts<=(Sys.Date()-maxage)]
+  }
+  pb <- progress::progress_bar$new(format = paste0("AVDesc [:bar] :percent [:elapsed]"), total = ,nrow(list_to_get), clear = FALSE, width= 60)
+  desc_list <- list()
+  save_n <- min(flush_freq,nrow(list_to_get))
+  save_set <-  (seq(1,nrow(list_to_get)) %% save_n)==(nrow(list_to_get) %% save_n)
+  #cAssign("list_to_get;save_set")
+  for( ii in seq(1,nrow(list_to_get)) ) {  # Loop form for future expansion
+    tsym <- list_to_get[ii,]$symbol
+    tassettype <- list_to_get[ii,]$assetType
+    tfunc <- data.table(tat=c("Stock","ETF"), tfunc=c("OVERVIEW","ETF_PROFILE"))[tat==tassettype,]$tfunc
+    t_des <- av_get_pf(tsym,tfunc,verbose="suppress")
+    if( !is.data.table(t_des) || nrow(t_des)<=0 ) {
+      message_if(verbosity("all|px"), "DESC(",tsym, " , ",tassettype,") request ",ii,"/",nrow(list_to_get)," returns no data, skipping")
+      desc_list[[tsym]]<-data.table(symbol=tsym,variable="av_response",value_str="Nothing Returned",ts=Sys.Date())
+    }
+    else {
+      if( tassettype=="Stock" ) {
+        desc_list[[tsym]] <- t_des[, ts:=Sys.Date()][]
+        }
+      if( tassettype=="ETF" ) {
+        t_des1 <- t_des[!(ltype=="list"),.(symbol,field=variable,value_str,value_num)]
+        if(nrow( t_des2 <- av_extract_df(t_des,"holdings") )>0) {  t_des2 <- t_des2[,.SD[order(-weight)][1:n_holdings,]][,.(symbol,field=paste0("holdings_",.I), value_str=description,value_num=weight)] }
+        if(nrow( t_des3 <- av_extract_df(t_des,"sectors") )>0) {  t_des3 <- t_des3[,.SD[order(-weight)]][,.(symbol,field=paste0("sector_",.I), value_str=sector,value_num=weight)] }
+        desc_list[[tsym]] <- rbindlist(list(t_des1,t_des2,t_des3))[, ts:=Sys.Date()][]
+        }
+    }
+    pb$tick()
+    if( save_set[ii] ) {
+      descdt <- rbindlist(unname(desc_list),fill=TRUE, use.names=TRUE) |> setnames("field","variable",skip_absent=TRUE)
+      descdt <- descdt[!is.na(symbol)]
+      if(nrow(descdt)>0) {
+        setkeyv(descdt,c("symbol","variable"))
+        the_av$des <- DTUpsert(the_av$des %||% data.table(), descdt, key(descdt),fill=TRUE)
+        save_avs_state("fst",alt_fst_set="des", msg=paste0("Descriptions saved at item ",ii))
+      }
+      else {
+        message_if_green(verbosity("all|px"),"No updates to Descriptions, use av_add_descriptives(maxage=-1) to refresh all")
+      }
+      desc_list<-list()
+    }
+  }
+  avpf_set_request_pace(the_av$max_requests_per_min)
+  return(list_to_get)
 }
 
 #' Load ShinyApp data from Cache
@@ -159,12 +218,11 @@ av_add_earn <- function(substitute_earn=NULL,substitute_earnest=NULL,equitylist=
 #' @title Load av_runShiny() internal data.
 #' @description Loads internal data (prices, earnings, etc.
 #' @param item Any data name as seen by running [dump_state()].  **If blank, loads entire database**
-#' @param verbose (default TRUE) write a status message to console
 #' @param addfuncs (default TRUE) Readd and re-source any user defined functions
 #' @returns Data item specified by `item` or a nothing (but a message) if left blank
 #' @seealso [av_runShiny()]
 #' @export
-av_load_shinydata <- function(item=NULL,verbose=TRUE,addfuncs=TRUE) {
+av_load_shinydata <- function(item=NULL,addfuncs=TRUE) {
   var=NULL
   if(is.null(item)) {
     restore_avs_state("all")
@@ -172,7 +230,7 @@ av_load_shinydata <- function(item=NULL,verbose=TRUE,addfuncs=TRUE) {
     options(av_api_key = the_av$avapikey)
     options(av_api_entitlement = the_av$avapientitlement)
     update_tickerlists( is.null(the_av$tickerlist) || nrow(the_av$tickerlist)<=0 || (max(the_av$tickerlist$list_ts)<=Sys.Date()-4) )
-    message_if(verbosity() && verbose,"Loading avShiny Internal data.  Use dump_state() to see what's available")
+    message_if(verbosity("all|state"),"Loading avShiny Internal data.  Use dump_state() to see what's available")
     if(addfuncs==TRUE) {
       oo <- av_runShiny_addFunctions(the_av$userfuncdir)
     }
@@ -183,7 +241,7 @@ av_load_shinydata <- function(item=NULL,verbose=TRUE,addfuncs=TRUE) {
         restore_avs_state("lazy",lazyloadnames=item)
       }
       else {
-        message("av_load_shinydata: ",item," not in memory")
+        message_if_red(verbosity("all|px|imp"),"av_load_shinydata: ",item," not in memory")
         return()
       }
     }
@@ -209,10 +267,9 @@ av_load_shinydata <- function(item=NULL,verbose=TRUE,addfuncs=TRUE) {
 #' opttest2[,.(min(ts),max(ts)), by=.(expcode,symbol,type)]
 #' }
 #' @import data.table
-#' @importFrom data.table .NATURAL
 #' @export
 av_load_cached_opts <- function(optsDT=NULL,symbols=NULL,dtstr="") {
-  tsymbols=NULL
+  tsymbols=.NATURAL=NULL
   if (is.data.frame(optsDT)) {
     if( !("symbol" %in% names(optsDT))) {
       message_if_red(TRUE,"Input data.frame must contain symbol.")
@@ -225,7 +282,7 @@ av_load_cached_opts <- function(optsDT=NULL,symbols=NULL,dtstr="") {
   else if (is.vector(s(symbols))) {
     tsymbols <- unique(s(symbols))
   }
-  if( is.null(tsymbols)) { message_if_red(TRUE,"Must narrow data request somehow."); return(NULL) }
+  if( is.null(tsymbols)) { message_if_red(TRUE,"Must narrow data request somehow. No symbols"); return(NULL) }
   ds <- arrow::open_dataset(paste0(the_av$cachedir,"/eqopt"),partitioning=c("symbol"))
   outp <- lapply(tsymbols, \(sym) {
     oo <- ds |> filter(symbol==sym) |>  dplyr::collect() |> as.data.table()
@@ -257,7 +314,7 @@ av_load_cached_opts <- function(optsDT=NULL,symbols=NULL,dtstr="") {
 #' }
 #' @export
 av_add_assetgroups <- function(indta) {
-  av_load_shinydata(verbose=FALSE, addfuncs=FALSE)
+  av_load_shinydata(addfuncs=FALSE)
   indta <- as.data.table(indta)
   check_min_colset(indta,s("listnm;ticker"))
   if(!("weight" %in% colnames(indta))) { indta[, weight:=1/.N, by=.(listnm)]  }
@@ -308,7 +365,7 @@ av_add_analytic <- function(runcode,func_name,helpstr="user function",focus="MAI
                             message_str="", delay_save_state=FALSE) {
   runcode=toupper(runcode)
   msg <- paste0("code ",runcode," new function ",func_name," to Command Line",message_str)
-  if(!exists("avsh_funcs",envir=the_av)) {  av_load_shinydata(verbose=FALSE) }
+  if(!exists("avsh_funcs",envir=the_av)) {  av_load_shinydata() }
   if( toupper(runcode) %in% the_av$avsh_funcs$runcode) {
     if( nchar(func_name)<=0) {
       msg <- paste0(runcode, " removed from function list")
@@ -320,7 +377,7 @@ av_add_analytic <- function(runcode,func_name,helpstr="user function",focus="MAI
     }
   }
   if( nchar(func_name)<=0) {
-    message_if_red(TRUE,"Invalid function name: ",func_name," skipping operation")
+    message_if_red(verbosity("all|imp|func"),"Invalid function name: ",func_name," skipping operation")
     return()
   }
   new_analytics <- data.table(category="user",runcode=runcode, func_src="user", func_name=func_name, focus=focus, data_req=data_req, helpstr=helpstr)
@@ -349,7 +406,7 @@ av_runShiny_addFunctions <- function(fun_dir=NULL) {
   if(is.null(fun_dir) || !dir.exists(fun_dir) ) {
     return("No Additional functions")
   }
-  #message_if_red(TRUE,"av_runShiny_addFunctions 0.5 gathering functions from", fun_dir)
+  message_if_red(verbosity("all|func"),"av_runShiny_addFunctions 0.5 gathering functions from", fun_dir)
   allfiles <-list.files(fun_dir,pattern="*\\.r",ignore.case=TRUE,full.names=TRUE)
   is_fn_def_with_params <- function(e, params = c("todo", "rv")) {
     if (!(is.call(e) &&
@@ -366,7 +423,7 @@ av_runShiny_addFunctions <- function(fun_dir=NULL) {
     exprs <- parse(thisfn)
     matching_exprs <- Filter(is_fn_def_with_params, as.list(exprs))
     if(length(matching_exprs)>0) {
-      message_if_red(TRUE,"sourcing: ",thisfn); source(thisfn)
+      message_if_red(verbosity("all|func|imp"),"sourcing: ",thisfn); source(thisfn)
     }
     fn_res <- invisible(sapply(matching_exprs, eval, envir = environment()))
     fn_names <- sapply(matching_exprs, function(e) as.character(e[[2]]))
@@ -375,11 +432,12 @@ av_runShiny_addFunctions <- function(fun_dir=NULL) {
       if( length(toadd) == 4 ) { toadd=list(toadd)}
       sapply(toadd, \(onefunc) {
         if( length(onefunc) != 4 ) { # Add if signature is returned
-          message_if_red(TRUE,paste0("Function ",onefunc," does not have a valid signature"))
+          message_if_red(verbosity("all|func|imp"),paste0("Function ",onefunc," does not have a valid signature"))
           return(NULL)
         } else {
-          message( av_add_analytic(onefunc[[1]],onefunc[[2]],helpstr=onefunc[[3]],data_req=onefunc[[4]],
-                    delay_save_state=TRUE, message_str=paste(" from:",gsub(the_av$userfuncdir,"~",thisfn))) )
+          omsg <- av_add_analytic(onefunc[[1]],onefunc[[2]],helpstr=onefunc[[3]],data_req=onefunc[[4]],
+                                  delay_save_state=TRUE, message_str=paste(" from:",gsub(the_av$userfuncdir,"~",thisfn)))
+          message_if(verbosity("all|func|imp"), omsg )
           return(nm)
         }
       } # sapply
@@ -488,7 +546,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
     eqopt_iv <- the_av$iv %||% data.table()
     sofrdata <- the_av$pxd[symbol=="SOFR",]
     if(nrow(sofrdata)<=0 || fcoalesce(max(sofrdata$timestamp), as.Date("1970-01-01"))<Sys.Date()-1) {
-      message_if_red(TRUE,"Updating SOFR levels from FRED via quantmod")
+      message_if_red(verbosity("all|px"),"Updating SOFR levels from FRED via quantmod")
       sofr <- as.data.table(quantmod::getSymbols("SOFR",src="FRED",auto.assign=FALSE))[,.(DT_ENTRY=index,close=SOFR,symbol="SOFR")]
       av_add_px(sofr)
     }
@@ -549,7 +607,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
       setTimeStamp("start_sym")
       indates <- dt_todo_raw[symbol==s,]$ts
       if(length(indates)>0) {
-        message_if_red(grepl("basic|tim",verbosity),"Option data to get:",s," from ",as.Date(min(indates))," to ",as.Date(max(indates)), " (",length(indates)," days)",
+        message_if_red(verbosity("px|time"),"Option data to get:",s," from ",as.Date(min(indates))," to ",as.Date(max(indates)), " (",length(indates)," days)",
                        print_time(timelist,"start_sym","est_end_time",msg=", Secs Left") )
         pb <- progress::progress_bar$new(format = paste0("AVOpt:",s," (",min(indates),"::",max(indates),")"," [:bar] :percent [:elapsed]"),
                                total = length(indates), clear = FALSE, width= 60)
@@ -560,7 +618,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
           pb$tick()
           nconseq_nulls <- nconseq_nulls + fifelse(nrow(opt_for_one_date)<=0,1,0)
           if(nconseq_nulls>baddates_limits) {
-            message_if_red(TRUE,"mange_optdb_arrow: ",s," has ",nconseq_nulls," conseq requests with no options, skipping the rest")
+            message_if_red(verbosity("all|px|time"),"mange_optdb_arrow: ",s," has ",nconseq_nulls," conseq requests with no options, skipping the rest")
             break
           }
           dtnew <- rbindlist(list(dtnew,opt_for_one_date))
@@ -569,20 +627,20 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
         setTimeStamp("end_sym")
         if ( is.null(timelist[["est_end_time"]])) {
           timelist[["est_end_time"]] <- Sys.time()+length(tsymbols)*print_time(timelist,"start_sym","end_sym")
-          message_if_red(TRUE," Now: ",format(Sys.time(),"%H:%M:%S")," Estimated end time data collection from AV: ", format(timelist[["est_end_time"]],"%H:%M:%S"))
+          message_if_red(verbosity("all|px|time")," Now: ",format(Sys.time(),"%H:%M:%S")," Estimated end time data collection from AV: ", format(timelist[["est_end_time"]],"%H:%M:%S"))
         }
-        message_if(grepl("tim",verbosity),"Option Symbol: ",s," gathered in ",print_time(timelist,"start_sym","end_sym"))
+        message_if(verbosity("all|px|time"),"Option Symbol: ",s," gathered in ",print_time(timelist,"start_sym","end_sym"))
       }
       #sAssign("dtall",suffix="a",title=paste0("After : ",s))
     }
-    message_if_red(nrow(dtall)<=0," Symbols ",paste(tsymbols,collapse=","),": NOTHING TO UPDATE .. ") && return();
+    message_if_red(verbosity("all|px") & nrow(dtall)<=0," Symbols ",paste(tsymbols,collapse=","),": NOTHING TO UPDATE .. ") && return();
     setTimeStamp("start_upsert")
-    message_if_red(grepl("basic",verbosity),"Option update: Adding ",nrow(dtall)," rows to partitioned parquet set")
+    message_if_red(verbosity("all|px"),"Option update: Adding ",nrow(dtall)," rows to partitioned parquet set")
     addedopts <- upsert_DT_arrow( dtall, eo_path, dst=ds, partition_keys="symbol",dt_keys=c("ts","contractid")) # weird, now fast
     #addedopts <-  upsert_DT_arrow_par(dtall,eo_path,partition_keys="symbol",dt_keys=c("ts","contractid"))
     setTimeStamp("end_upsert")
     pb$terminate()
-    message_if_green(grepl("tim|basic",verbosity),"Returned ",nrow(addedopts)," new options, refreshing inventory, took ",print_time(timelist,"start_upsert","end_upsert")," secs")
+    message_if_green(verbosity("all|px"),"Returned ",nrow(addedopts)," new options, refreshing inventory, took ",print_time(timelist,"start_upsert","end_upsert")," secs")
   }
   # Create invntory structures
   if(todo=="update" | todo=="inventory" | todo=="reconstruct_inventory") {
@@ -608,7 +666,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
     the_av$eqoptinv <- copy(eqoptinv)
     save_avs_state("the",msg="Update Options")
     setTimeStamp("end_inventory")
-    message_if_green(grepl("tim|basic",verbosity),"Updated option inventory in ",print_time(timelist,"end_upsert","end_inventory"), "sec")
+    message_if_green(verbosity("all|px"),"Updated option inventory in ",print_time(timelist,"end_upsert","end_inventory"), "sec")
   }
   # Get a summarized data.table of inventory
   if(todo=="getinv") {
@@ -645,8 +703,8 @@ getData.optchain_all <- function(ticker,spot=NULL,expiration=NULL,rtn="",indate=
   chaindt_bad = list()
   setTimeStamp("optchainstart")
   chaindta = alphavantagepf::av_get_pf(ticker,"HISTORICAL_OPTIONS",date=indate,verbose=FALSE)
-  if( message_if(nrow(chaindta)<=0, paste0("AV_optchain(",ticker,"/",indate,") empty return")) ) {  return(data.table()) }
-  if( message_if("value_str" %in% colnames(chaindta),
+  if( message_if(verbosity("all|px") & nrow(chaindta)<=0, paste0("AV_optchain(",ticker,"/",indate,") empty return")) ) {  return(data.table()) }
+  if( message_if(verbosity("all|px") & "value_str" %in% colnames(chaindta),
                  paste("AV_optchain(",ticker,"/",indate,") err:", chaindta[variable %in% c("message","Information"),]$value_str) )) {  return(data.table()) }
   setnames(chaindta,colnames(chaindta),tolower(colnames(chaindta)),skip_absent=TRUE)
   setnames(chaindta,c("implied_volatility","date"),c("iv","ts"),skip_absent=TRUE)
@@ -666,7 +724,7 @@ getData.optchain_all <- function(ticker,spot=NULL,expiration=NULL,rtn="",indate=
   chaindt <- expmap[chaindt,on=.(expiration)][,let(ITM=fifelse(type=="call",strike>=mark,strike<=mark))]
 
   setTimeStamp("end")
-  message_if(verbose,"optchain(",ticker,"/",new_indate,") returns ",length(unique(chaindt$expiration)), " expirations for ",nrow(chaindt)," options: ",print_time(timelist,"start","end"," total"),
+  message_if(verbosity("all|px|tim"),"optchain(",ticker,"/",new_indate,") returns ",length(unique(chaindt$expiration)), " expirations for ",nrow(chaindt)," options: ",print_time(timelist,"start","end"," total"),
              print_time(timelist,"optchainstart","optchainend","API"),
              print_time(timelist,"greeks_start","greeks_end","Greeks"))
   return(chaindt)
@@ -715,160 +773,3 @@ fix_optchains<- function() {
   }
 }
 # files=c("C:/t/avsh/eqopt/symbol=MSFT/part-0.parquet", "C:/t/avsh/eqopt/symbol=PG/part-0.parquet")
-
-
-# ==========================================================================================================
-# APP functions
-# ==========================================================================================================
-
-#' Display a user message in the av_runShiny app
-#'
-#' @title avsh_quick_message
-#' @description Displays a message underneath an input box
-#' @param this_message (default "")  A text message to  be used. If empty string, the current message is cleared.
-#' @param eval (default TRUE) OPtional parameter to suppress execution.
-#' @param color Optional text color
-#' @returns logical value of `eval`
-#' @export
-avsh_quick_message <- function(this_message,eval=TRUE,color="#1f78b4") {
-  if(eval) {  the_av$user_feedback <- this_message }
-}
-
-quick_message <- function(this_message="",eval=TRUE,color="#1f78b4",wh="istr1", session = shiny::getDefaultReactiveDomain()) {
-  shinyFeedback::hideFeedback(inputId=wh, session=session)
-  if(nchar(this_message)>0 & eval==TRUE) {
-    this_message <- paste0("<small>",this_message,"</small>")
-    shinyFeedback::showFeedback(inputId=wh, text=this_message,color=color)
-  }
-  return(eval)
-}
-
-#' Copy data to clipboard
-#'
-#' @title avsh_clipboard
-#' @description Copies a data.frame to the clipboard, with a status message if relevant
-#' @param x A `data.frame` or equivalent.
-#' @param title String to add to a message printed if relevant
-#' @returns Nothing
-#' @import clipr
-#' @export
-avsh_clipboard <- function(x,title="") {
-  if(grepl("data2clipboard",the_av$logopts)) {
-    write_clip(as.data.frame(x))
-    message_if_green(verbosity(),"to Clipboard: ",title," w/ ",nrow(x)," rows")
-    quick_message("Data copied to Clipboad")
-  }
-}
-
-#' Set an av_runShiny Tab Title
-#'
-#' @title avsh_set_tabtitle
-#' @description Sets the title for the Details tab
-#' @param newtext (default"DETAIL") What to name the tab as
-#' @param tabnm (default "detail") inputID of relevant tab
-#' @param makefocus (default: TRUE) Upon setting the tab title, select the tab.
-#' @returns Nothing
-#' @importFrom shinyjs runjs
-#' @export
-avsh_set_tabtitle <- function(newtext="DETAIL",tabnm="detail",makefocus=TRUE) {
-  shpf <- sprintf('$(\'#inTabset li a[data-value="%s"]\').text("%s");',tabnm,newtext)
-  if(makefocus==TRUE) av_set_defaults("starttab",tabnm)
-  shinyjs::runjs(shpf)
-}
-
-#' Return av_runShiny data and states
-#'
-#' @name av_state_interface
-#' @title av_state_interface
-#' @description retrieves internal data state of [av_runShiny()]
-#' `dump_state(typegrep="*")`
-#' `dump_inv(invgrep="*")`
-#' `dump_assetgroups()`
-#' `dump_captured(todo="byfunction")`
-#' `av_shiny_px()`
-#' @param stategrep : Grep string for internal state parameters, either a class or a name
-#' @param todo : One of c("byfunction","pxhist",any av function name)
-#' @param invgrep : A regular expression string
-#' @param trunc_length : (default: 35)  Maximumlength of character values returned.
-#' @returns data.table with desired data.
-#' @seealso [av_runShiny()]
-#' @examples
-#' \dontrun{
-#' `dump_state()`
-#' `dump_inv()`
-#' `dump_av_funcs()`
-#' `dump_assetgroups()`
-#' `dump_captured(todo="byfunction")`
-#' }
-#' @export
-dump_state <- function(stategrep="*", trunc_length=35) {
-  classtype=nm=NULL
-  outdump<-data.table()
-  for (x in ls(envir=the_av)) {
-    toget <- get(x,envir=the_av)
-    type <- class(toget)
-    if(any(grepl(stategrep,type)) | grepl(stategrep,x,ignore.case=TRUE)) {
-      if("data.frame" %in% type) {
-        toget<-paste0("<<data.table>> with ",sprintf("%8d",nrow(toget)), " rows")
-      }
-      if("list" %in% type) {
-        toget<-paste0("<<list>> with ",length(toget), " items")
-      }
-      if("POSIXct" %in% type) { # KILLER
-        toget<-as.character(toget)
-      }
-      if("character" %in% type) {
-        toget <- paste0(substr(toget,1,trunc_length),fifelse(nchar(toget)>trunc_length,"...",""))
-      }
-      outdump<-rbindlist(list(outdump,data.table(nm=x,classtype=type[1], toget=toget)),ignore.attr=TRUE,fill=TRUE)
-    }
-  }
-  # Comment out after creating vignettes
-  #outdump[nm=="avapikey",]$toget<-"Hidden"
-  #-------------------
-  return(outdump[order(classtype,nm)])
-}
-
-#'
-#' @rdname av_state_interface
-#' @export
-dump_inv <- function(invgrep="*") {
-  if(invgrep=="opt") {
-    return(the_av$eqoptinv$inv)
-  }
-  return(the_av$pxinv[grepl(invgrep,symbol,ignore.case=TRUE),])
-}
-
-#'
-#' @rdname av_state_interface
-#' @export
-dump_assetgroups <- function() {
-  return(the_av$assetgroups[,.(tickers=paste0(.SD$ticker,collapse=" ")), by=.(listnm)])
-}
-
-#'
-#' @rdname av_state_interface
-#' @export
-dump_av_funcs <- function() {
-  return(the_av$avsh_funcs)
-}
-
-#'
-#' @rdname av_state_interface
-#' @export
-dump_captured <- function(todo="byfunction") {
-  nr=fn=load_ts=NULL
-  if(is.null(the_av$av_download)) { return("No Data downloaded")}
-  if(todo=="byfunction") {
-    rtn <- data.table(fn=names(the_av$av_download))[,nr:=nrow(the_av$av_download[[fn]]), by=.I][]
-  }
-  if(todo=="pxhist" & "TIME_SERIES_DAILY_ADJUSTED" %in% names(the_av$av_download)) {
-    rtn <- the_av$av_download[["TIME_SERIES_DAILY_ADJUSTED"]][,
-                                                              .(lastpx=last(close), lastts=max(load_ts), mindate=min(timestamp), maxdate=max(timestamp)), by=.(symbol)]
-  }
-  if(todo %in% names(the_av$av_download)) {
-    tkeys <- setdiff(key(the_av$av_download[[todo]]),s("contractID;timestamp;timestamp"))
-    rtn <- the_av$av_download[[todo]][,.(n=.N,lastts=max(load_ts)),by=tkeys]
-  }
-  return( rtn )
-}

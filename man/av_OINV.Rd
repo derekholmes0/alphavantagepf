@@ -20,7 +20,7 @@ Gives a tqble of OPtions data dates by symbol
 \examples{
 \dontrun{
 # Last term structures for IBM and SPY
-AV.OINV
+# From App command line: AV.OINV
 }
 }
 \seealso{

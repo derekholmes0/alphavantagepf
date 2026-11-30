@@ -153,7 +153,6 @@ show what commands are available[^1].  Single name commands are used mostly to q
 * **Commands on a list of assets** are applied to a semi-colon delimited set of assets, and are of the form `Symbol_1;Symbol_2;...;Symbol_n [Command] [Options]`
 As an example, `SPY;DIA;QQQ GPI` will produce a time series graph of total return indices for the three market ETFs listed.  
 
-
 * **Commands on saved asset groups.** Groups of assets can be saved as new identifiers by adding a new name of an asset group in the Asset Groups dropdown, and then
 selecing `Save` in the box to the right of that dropdown.  Whatever is in the command line will be saved as that new name, which can then be
 used in place of the list along with any other command.  For example, if the asset set `SPY;DIA;QQQ` is saved as `my_indices`, then running on the command line
@@ -220,9 +219,22 @@ added to externally as user data or indices.  Time series data (kept in a file c
 [av_add_px()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_px.html)
 function.  Historical earnings (kept in `avpf_earn.fst`) or forecasts (kept in `avpf_earnest.fst`) are managed separately using 
 [av_add_earn()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.html).  Those functions can be called independently
-without user data to source the data from Alphavantage.  
+without user data to source the data from Alphavantage.  These are especially useful if you require more complete (or larger) datasets
+than can be downloaded for one-off analyses.
 
-As an example, suppose we wish to plot two fixed income ETFs against Fed Funds.  We can use e.g. `quantmod` to download and add the data. All we need to do is ensure that
+This package has several functions which can help users to download and maintain large sets of financial data.  Details are in 
+[Data Management Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3_Data_Management.html) and
+[Options Management Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_OPtions_Data.html).  Current
+functions available include
+
+|R Function|Description|
+|:---------:|:-------------|
+|[av_add_px()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_px.html)|Maintain price or time series data|
+|[av_add_earn()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.html)|Maintain historical and forecast earnings data|
+|[av_add_descriptives()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_descriptives.html)|Maintain descriptive data|
+|[av_add_options()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.html)|Maintain options data and calculate IV surfaces|
+
+As an example of using the first function, suppose we wish to plot two fixed income ETFs against Fed Funds.  We can use e.g. `quantmod` to download and add the data. All we need to do is ensure that
 we have the symbol, a `Date`-classed field and a `close` field.
 
 ```{r, eval=FALSE, echo=TRUE, out.width="100%"}
@@ -233,7 +245,6 @@ av_add_px(ffdta)
 ```
 
 ![Combining two data sources](man/figures/FIwFEDFUNDS.jpg)
-
 #### Getting data and interacting with the app from the console
 
 In addition to reading the price files directly, data can be captured for use in other apps or ad-hoc analyses in in two ways:

@@ -24,12 +24,13 @@ Graphs times series of Implied volatilties.  By default, 50 delta 1mo options ar
 \examples{
 \dontrun{
 # Plot 50 delta calls 1 month out for three tickers
-IBM;SPY;QQQ GPIV
+# From App command line: IBM;SPY;QQQ GPIV
 # Plot  25 delta calls 2 months out for three tickers
-IBM;SPY;QQQ GPIV mo_2 C25
+# From App command line: IBM;SPY;QQQ GPIV mo_2 C25
 # Plot 2 month options and 1 month 25 delta options for SPY, along with 1 month 50delta default
-SPY,mo_2,C25;SPY,mo_1,C25;SPY GPiV
+# From App command line: SPY,mo_2,C25;SPY,mo_1,C25;SPY GPiV
 }
+
 }
 \seealso{
 \code{\link[=av_runShiny_addFunctions]{av_runShiny_addFunctions()}}

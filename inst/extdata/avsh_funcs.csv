@@ -14,7 +14,8 @@ MISC,RM,avsh,av_misc,,,main,,,,Remove Ticker,
 PX,GP,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Prices,
 PX,GPI,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Prices (Rebase),
 PX,GPLR,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Log Returns,
-PX,GPD,avsh,av_gp,gendatestring,,main,TS1,,pxd,Graph Prices (Rebase at date),GPD2 -3m::
+PX,GPD,avsh,av_gp,gendatestring,,main,TS1,,pxd,Graph Prices (Rebase at date),GPD -3m::
+PX,GPDD,avsh,av_gp,gendatestring,,main,TS1,,pxd,Graph Drawdowns,GPDD
 PX,GP2,avsh,av_gp,,w=-6m::,main,TS2,,pxd,Graph Prices (Graph 2),GP2 w=-3m::-1m
 PX,GPI2,avsh,av_gp,,w=-6m::,main,TS2,,pxd,Graph Prices (Rebase) on Graph 2,
 PX,GPLR2,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Log Returns,

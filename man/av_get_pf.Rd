@@ -30,7 +30,8 @@ See parameter "function" in \href{https://www.alphavantage.co/documentation/}{Al
 
 \item{delay}{(default: 0) Delay in seconds after API call, used to embed within large single-symbol calls.  \strong{If delay <=0} then delays are scheduled to keep within the request pace specified in \code{\link[=avpf_set_request_pace]{avpf_set_request_pace()}}.}
 
-\item{verbose}{(default: FALSE) Print debug information helpful for errors.  Also copies full url to clipboard.}
+\item{verbose}{(default: FALSE) Print debug information helpful for errors.  Also copies full url to clipboard.
+Note that errors will still print a message on occurance.  \strong{If verbose=\code{suppress} NO errors messages will be printed.}}
 
 \item{...}{Additional parameters or overrides passed to the Alpha Vantage API.
 For a list of parameters, visit the \href{https://www.alphavantage.co/documentation/}{Alpha Vantage API documentation}.}

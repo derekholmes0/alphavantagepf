@@ -11,7 +11,7 @@ otodisplay,str,optsearch,reduced,,
 oscaling,str,optsearch,None,,
 omindelta,num,optsearch,,,5
 fn_list_lazy,,,iv;iv_nearest,,
-fn_list_fst,str,,pxd;earn;earnest;iv;iv_nearest,,
+fn_list_fst,str,,pxd;earn;earnest;iv;iv_nearest;des,,
 inv_otherdt,str,,assetgroups;avsh_funcs;cmdhist;listings;pxinv;renderset;tickerlist,,
 av_dump_dir,str,setopts,,,
 cachedir,str,setopts,,,
@@ -33,7 +33,7 @@ maxage_earn_days,num,,,,3
 maxage_px_hrs,num,,,,0
 starttab,str,,avopts,,
 gropts,str,onrun,last,,
-dbglvl ,num,,,,5
-avsh_logopts,str,,useTotRtn;useLivePx;verbose;data2clipboard;persistOutput;showWarnings;useAbbreviations;AllDaysOnGraph;useLLM;debug,,
+dbgstr,str,onrun,imp,,
+avsh_logopts,str,,useTotRtn;useLivePx;verbose;data2clipboard;persistOutput;showWarnings;useAbbreviations;AllDaysOnGraph;useLLM,,
 logopts,str,,useTotRtn;verbose;useAbbreviations;AllDaysOnGraph,,
 llm_model_list,str,setopts,claude-sonnet-5;claude-haiku-4-5-20251001,,
