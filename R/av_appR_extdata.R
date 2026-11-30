@@ -269,22 +269,22 @@ av_load_shinydata <- function(item=NULL,addfuncs=TRUE) {
 #' @import data.table
 #' @export
 av_load_cached_opts <- function(optsDT=NULL,symbols=NULL,dtstr="") {
-  tsymbols=.NATURAL=NULL
+  tsymlist=.NATURAL=NULL
   if (is.data.frame(optsDT)) {
     if( !("symbol" %in% names(optsDT))) {
       message_if_red(TRUE,"Input data.frame must contain symbol.")
       return(NULL)
     }
-    tsymbols <- unique(optsDT$symbol)
+    tsymlist <- unique(optsDT$symbol)
     optsDT <- as.data.table(optsDT)
     setkeyv(optsDT,names(optsDT))
   }
   else if (is.vector(s(symbols))) {
-    tsymbols <- unique(s(symbols))
+    tsymlist <- unique(s(symbols))
   }
-  if( is.null(tsymbols)) { message_if_red(TRUE,"Must narrow data request somehow. No symbols"); return(NULL) }
+  if( is.null(tsymlist)) { message_if_red(TRUE,"Must narrow data request somehow. No symbols"); return(NULL) }
   ds <- arrow::open_dataset(paste0(the_av$cachedir,"/eqopt"),partitioning=c("symbol"))
-  outp <- lapply(tsymbols, \(sym) {
+  outp <- lapply(tsymlist, \(sym) {
     oo <- ds |> filter(symbol==sym) |>  dplyr::collect() |> as.data.table()
     if( is.data.frame(optsDT) ) {    oo <- oo[optsDT, on=.NATURAL, nomatch=NULL] }
     if( nchar(dtstr)>1 ) { oo <- narrowbydtstr(oo,dtstr) }
@@ -509,17 +509,18 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
     stop("Please Create ",eo_path," first.  CRAN would prefer the package does not.")
   }
   if(!exists("eqoptinv",envir=the_av)) {
-    tsymbols <- symbols
+    tsymlist <- symbols
     if(is.null(symbols)) {
       message_if_red(TRUE,"No symbols specified and we're just starting out, so adding SPY only")
-      tsymbols <- c("SPY")
+      tsymlist <- c("SPY")
     }
     eqoptinv <- list("datelist"=data.table(),"inv"=data.table(),"last"=data.table())
     ds <- NULL
   }
   else {
     eqoptinv <- the_av$eqoptinv
-    tsymbols <- symbols %||%  eqoptinv[["inv"]]$symbol
+    tsymlist <- eqoptinv[["inv"]][the_av$listings[status=="Active",],on=.(symbol), nomatch=NULL]
+    tsymlist <- symbols %||%  tsymlist$symbol
     ds <- arrow::open_dataset(eo_path,partitioning=c("symbol"))
   }
 
@@ -528,7 +529,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
   t_dates <- dtmap[isbday==TRUE & DT_ENTRY<Sys.Date(),.(DT_ENTRY,yrwk,yrmo)] |> narrowbydtstr(dtstr)
   t_dates<- t_dates[,.SD[.N], by=get(freqmap[tfreq==freq,]$freqcol)][order(-DT_ENTRY)]
   # all: CJ of what could be done, raw: What needs to be done that isnt in datelist, loaded, what is in datelist
-  dt_todo_all <- CJ(symbol=tsymbols,ts=t_dates$DT_ENTRY,sorted=FALSE)
+  dt_todo_all <- CJ(symbol=tsymlist,ts=t_dates$DT_ENTRY,sorted=FALSE)
   dt_todo_raw <- copy(dt_todo_all)
   if(nrow(eqoptinv[["datelist"]])>0) {
     dt_todo_raw <- eqoptinv[["datelist"]][dt_todo_all,on=.(symbol,ts)][is.na(n) | replace_data==TRUE]
@@ -547,14 +548,14 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
     sofrdata <- the_av$pxd[symbol=="SOFR",]
     if(nrow(sofrdata)<=0 || fcoalesce(max(sofrdata$timestamp), as.Date("1970-01-01"))<Sys.Date()-1) {
       message_if_red(verbosity("all|px"),"Updating SOFR levels from FRED via quantmod")
-      sofr <- as.data.table(quantmod::getSymbols("SOFR",src="FRED",auto.assign=FALSE))[,.(DT_ENTRY=index,close=SOFR,symbol="SOFR")]
+      sofr <- as.data.table(quantmod::getSymbols("SOFR",src="FRED",auto.assign=FALSE))[,.(DT_ENTRY=index,close=nafill(SOFR,type="locf"),symbol="SOFR")]
       av_add_px(sofr)
     }
     todo_iv <- dt_todo_loaded
     if(replace_data==FALSE & nrow(eqopt_iv)>0) {
       todo_iv <- todo_iv[!eqopt_iv[,.N,by=.(symbol,ts)], on=.(symbol,ts)]
     }
-    pb <- progress::progress_bar$new(format = paste0("AV IV  [:bar] :percent [:elapsed]"), total=length(tsymbols), clear = FALSE, width= 60)
+    pb <- progress::progress_bar$new(format = paste0("AV IV  [:bar] :percent [:elapsed]"), total=length(tsymlist), clear = FALSE, width= 60)
     for(x in unique(todo_iv$symbol)) {
       #message_if_green("basic" %in% verbosity, "Calculating IMplied Vol surfaces for ",x,"-----")
       dtstodo <- todo_iv[symbol==x,]$ts
@@ -589,7 +590,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
     if(replace_data==FALSE & nrow(eqopt_ivn)>0) {
       todo_iv <- todo_iv[!eqopt_ivn[,.N,by=.(symbol,ts)], on=.(symbol,ts)]
     }
-    pb <- progress::progress_bar$new(format = paste0("AV IV NEAR  [:bar] :percent [:elapsed]"), total=length(tsymbols), clear = FALSE, width= 60)
+    pb <- progress::progress_bar$new(format = paste0("AV IV NEAR  [:bar] :percent [:elapsed]"), total=length(tsymlist), clear = FALSE, width= 60)
     symbols_todo <- unique(todo_iv$symbol)
     lastdt_iv <- lapply(symbols_todo, \(x) { pb$tick(); one_symbol_n(x,todo_iv[symbol==x,]$ts) } )
     eqopt_ivn <- DTUpsert(eqopt_ivn,rbindlist(lastdt_iv),s("symbol;ts;expcode;moneyn;type"),fill=TRUE)
@@ -603,7 +604,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
   if(todo=="update") {
     dtall <- data.table()
     timelist[["est_end_time"]] <- NULL
-    for(s in tsymbols) {
+    for(s in tsymlist) {
       setTimeStamp("start_sym")
       indates <- dt_todo_raw[symbol==s,]$ts
       if(length(indates)>0) {
@@ -626,14 +627,14 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
         dtall <- rbindlist(list(dtall,dtnew),fill=TRUE)
         setTimeStamp("end_sym")
         if ( is.null(timelist[["est_end_time"]])) {
-          timelist[["est_end_time"]] <- Sys.time()+length(tsymbols)*print_time(timelist,"start_sym","end_sym")
+          timelist[["est_end_time"]] <- Sys.time()+length(tsymlist)*print_time(timelist,"start_sym","end_sym")
           message_if_red(verbosity("all|px|time")," Now: ",format(Sys.time(),"%H:%M:%S")," Estimated end time data collection from AV: ", format(timelist[["est_end_time"]],"%H:%M:%S"))
         }
         message_if(verbosity("all|px|time"),"Option Symbol: ",s," gathered in ",print_time(timelist,"start_sym","end_sym"))
       }
       #sAssign("dtall",suffix="a",title=paste0("After : ",s))
     }
-    message_if_red(verbosity("all|px") & nrow(dtall)<=0," Symbols ",paste(tsymbols,collapse=","),": NOTHING TO UPDATE .. ") && return();
+    message_if_red(verbosity("all|px") & nrow(dtall)<=0," Symbols ",paste(tsymlist,collapse=","),": NOTHING TO UPDATE .. ") && return();
     setTimeStamp("start_upsert")
     message_if_red(verbosity("all|px"),"Option update: Adding ",nrow(dtall)," rows to partitioned parquet set")
     addedopts <- upsert_DT_arrow( dtall, eo_path, dst=ds, partition_keys="symbol",dt_keys=c("ts","contractid")) # weird, now fast
@@ -658,7 +659,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
       eqoptinv[["last"]] <- dtall[lastdates,on=c("symbol",c("ts"="new_max_DT_ENTRY"))]
     }
     else { # Create from scratch
-      eqoptinv_toadd <- optdb_inventory(ds, tsymbols)
+      eqoptinv_toadd <- optdb_inventory(ds, tsymlist)
       eqoptinv[["datelist"]] <- DTUpsert(eqoptinv[["datelist"]], eqoptinv_toadd[["datelist"]], c("symbol","ts"),fill=TRUE)
       eqoptinv[["inv"]] <- DTUpsert(eqoptinv[["inv"]], eqoptinv_toadd[["inv"]], c("symbol"),fill=TRUE)
       eqoptinv[["last"]] <- DTUpsert(eqoptinv[["last"]], eqoptinv_toadd[["last"]], c("symbol","contractid"),fill=TRUE)
@@ -762,9 +763,9 @@ optdb_inventory <- function(ds,symbolset=NULL) {
 fix_optchains<- function() {
   eo_path <- paste0(the_av$cachedir,"/eqopt")
   ds <- arrow::open_dataset(eo_path,partitioning=c("symbol"))
-  tsymbols <- the_av$eqoptinv[["inv"]]$symbol[]
+  tsymlist <- the_av$eqoptinv[["inv"]]$symbol[]
   numcols=s("delta;gamma;vega;theta;rho")
-  for(tsym in tsymbols) {
+  for(tsym in tsymlist) {
     message("... sym :",tsym, "start")
     optset <- ds |> filter(symbol==tsym) |> dplyr::collect() |> as.data.table()
     optset[,(numcols):=lapply(.SD, as.numeric),.SDcols=numcols]
