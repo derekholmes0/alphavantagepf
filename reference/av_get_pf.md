@@ -56,7 +56,9 @@ av_get_pf(
 - verbose:
 
   (default: FALSE) Print debug information helpful for errors. Also
-  copies full url to clipboard.
+  copies full url to clipboard. Note that errors will still print a
+  message on occurance. **If verbose=`suppress` NO errors messages will
+  be printed.**
 
 - ...:
 

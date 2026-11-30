@@ -5,18 +5,18 @@ Extract data from Alpha Vantage retuned data
 ## Usage
 
 ``` r
-av_reset_defaults(fileopts = TRUE, keep_apikeys = FALSE, resetgrep = "*")
+av_reset_defaults(fileopts = FALSE, keep_apikeys = TRUE, resetgrep = "*")
 ```
 
 ## Arguments
 
 - fileopts:
 
-  (default: TRUE) If TRUE, then remove all files and subdirectories
+  (default: FALSE) If TRUE, then remove all files and subdirectories
 
 - keep_apikeys:
 
-  (default: FALSE) Keep whatever API keys are stored
+  (default: TRUE) Keep whatever API keys are stored
 
 - resetgrep:
 

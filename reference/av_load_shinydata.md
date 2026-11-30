@@ -5,7 +5,7 @@ Loads internal data (prices, earnings, etc.
 ## Usage
 
 ``` r
-av_load_shinydata(item = NULL, verbose = TRUE, addfuncs = TRUE)
+av_load_shinydata(item = NULL, addfuncs = TRUE)
 ```
 
 ## Arguments
@@ -15,10 +15,6 @@ av_load_shinydata(item = NULL, verbose = TRUE, addfuncs = TRUE)
   Any data name as seen by running
   [`dump_state()`](https://derekholmes0.github.io/alphavantagepf/reference/av_state_interface.md).
   **If blank, loads entire database**
-
-- verbose:
-
-  (default TRUE) write a status message to console
 
 - addfuncs:
 

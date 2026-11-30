@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2421</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.25</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,27 +43,44 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.9.242" id="alphavantagepf-09242">alphavantagepf 0.9.242<a class="anchor" aria-label="anchor" href="#alphavantagepf-09242"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.9.25" id="alphavantagepf-0925">alphavantagepf 0.9.25<a class="anchor" aria-label="anchor" href="#alphavantagepf-0925"></a></h2>
 <div class="section level3">
-<h3 id="new-features-0-9-242">New Features<a class="anchor" aria-label="anchor" href="#new-features-0-9-242"></a></h3>
+<h3 id="new-features-code-0-9-25">New Features: Code<a class="anchor" aria-label="anchor" href="#new-features-code-0-9-25"></a></h3>
 <ul><li>User defined functions can return a list of signatures, so one function can provide multiple commands.</li>
-<li>New functions: RCOR, GOTP, GOTI for optimal trend fitting. See <a href="https://github.com/derekholmes0/avpfshinyFuncs" class="external-link">avpf Shiny FUnctions</a>
-</li>
-<li>Option database maintenance using Arrow
-<ul><li>Lazy loading of implied volatility data</li>
-</ul></li>
 <li>Options page has setting for user functions directory
 <ul><li>
-<code><a href="../reference/av_load_shinydata.html">av_load_shinydata()</a></code> now adds all user functions in a given directory</li>
-<li>New Functions added to separate <a href="https://github.com/derekholmes0/avpfshinyFuncs" class="external-link">GitHub repository</a>
-</li>
-<li>New functions GPIV</li>
+<code><a href="../reference/av_load_shinydata.html">av_load_shinydata()</a></code> now adds all user functions in a given directory, as ling as they have signatures.</li>
 </ul></li>
+<li>Space for two <code>gt()</code> tables after dygraphs and plots added to main page.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-data-management-0-9-25">New Features: Data Management<a class="anchor" aria-label="anchor" href="#new-features-data-management-0-9-25"></a></h3>
+<ul><li>Option database maintenance using Arrow via function <code><a href="../reference/av_add_options.html">av_add_options()</a></code>
+<ul><li>Lazy loading of implied volatility data</li>
 <li>SSVI Implied volatility surface calculations. See <a href="file:///C:/Users/DFH/alphavantagepf/docs/articles/ShinyApp_3A_Options_Data.html">vignette</a>
 </li>
-<li>Space for two <code>gt()</code> tables after dygraphs and plots added to main page.</li>
+</ul></li>
+<li>Download/maintenance of Descriptive data</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-internal-functions-0-9-25">New Features: Internal Functions<a class="anchor" aria-label="anchor" href="#new-features-internal-functions-0-9-25"></a></h3>
+<ul><li>Implied Volatility functions: <code>GPIV</code>, <code>GPIVN</code>, <code>GPIVS</code>, <code>IVTS</code>, <code>OINV</code>
+</li>
+<li>Drawdowns graphing <code>GPDD</code> (Needs latest version of <a href="https://github.com/derekholmes0/FinanceGraphs" class="external-link">FinanceGraphs</a> )</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-external-functions-0-9-25">New Features: External Functions<a class="anchor" aria-label="anchor" href="#new-features-external-functions-0-9-25"></a></h3>
+<p>New Functions added to separate <a href="https://github.com/derekholmes0/avpfshinyFuncs" class="external-link">GitHub repository</a>.</p>
+<ul><li>
+<code>RCOR</code> for rolling correlation analysis</li>
+<li>
+<code>GOTP</code>, <code>GOTI</code> for optimal trend fitting. See documentation for details</li>
+<li>
+<code>AV.ECO</code> for Economic Data links</li>
+<li>
+<code>ASV.LPNL</code> Live PnL given portfolio.</li>
 </ul><div class="section level4">
-<h4 id="bug-fixes-0-9-242">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-9-242"></a></h4>
+<h4 id="bug-fixes-0-9-25">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-9-25"></a></h4>
 <ul><li>
 <code><a href="../reference/av_get_pf.html">av_get_pf()</a></code> now works when constants not initially set up.</li>
 <li>Reduced save state calls on data download</li>

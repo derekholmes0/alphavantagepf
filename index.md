@@ -50,7 +50,9 @@ avpf_api_key("YOUR_API_KEY","delayed")
 print(avpf_api_key())
 #> [1] "YOUR_API_KEY" "delayed"
 avpf_set_request_pace(60)
-#> [31mSetting Max requests per minute to 60 and saving to constants[0m
+#> Restored state (all) from c:/t/avsh set_request_pace
+#> Setting Max requests per minute to 60 and saving to constants
+#> Save State (the) or ( const) from 'avpf_set_request_pace' at 30-07:58:S
 #> NULL
 ```
 
@@ -313,12 +315,28 @@ function. Historical earnings (kept in `avpf_earn.fst`) or forecasts
 (kept in `avpf_earnest.fst`) are managed separately using
 [av_add_earn()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.html).
 Those functions can be called independently without user data to source
-the data from Alphavantage.
+the data from Alphavantage. These are especially useful if you require
+more complete (or larger) datasets than can be downloaded for one-off
+analyses.
 
-As an example, suppose we wish to plot two fixed income ETFs against Fed
-Funds. We can use e.g. `quantmod` to download and add the data. All we
-need to do is ensure that we have the symbol, a `Date`-classed field and
-a `close` field.
+This package has several functions which can help users to download and
+maintain large sets of financial data. Details are in [Data Management
+Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3_Data_Management.html)
+and [Options Management
+Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_OPtions_Data.html).
+Current functions available include
+
+| R Function | Description |
+|:--:|:---|
+| [av_add_px()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_px.html) | Maintain price or time series data |
+| [av_add_earn()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.html) | Maintain historical and forecast earnings data |
+| [av_add_descriptives()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_descriptives.html) | Maintain descriptive data |
+| [av_add_options()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.html) | Maintain options data and calculate IV surfaces |
+
+As an example of using the first function, suppose we wish to plot two
+fixed income ETFs against Fed Funds. We can use e.g. `quantmod` to
+download and add the data. All we need to do is ensure that we have the
+symbol, a `Date`-classed field and a `close` field.
 
 ``` r
 
@@ -328,11 +346,8 @@ ffdta <- ffdta[,.(DT_ENTRY=index,close=FEDFUNDS,symbol="FEDFUNDS")]
 av_add_px(ffdta)
 ```
 
-![Combining two data sources](reference/figures/FIwFEDFUNDS.jpg)
-
-Combining two data sources
-
-#### Getting data and interacting with the app from the console
+![Combining two data sources](reference/figures/FIwFEDFUNDS.jpg) \####
+Getting data and interacting with the app from the console
 
 In addition to reading the price files directly, data can be captured
 for use in other apps or ad-hoc analyses in in two ways:
@@ -368,8 +383,7 @@ named) list of `gt()` tables, `dygraphs()`, or `ggplots()` to be
 displayed when the command is run. See [New Functionality
 Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_4_New_Functionality.html)
 
-[^1]: Note that more explanatory notes are given unless the
-    `showGeneralHelp` option is deselected in the AVOPTS tab.
+[^1]: Note that more explanatory notes are given in the details tab.
 
 [^2]: Larger data sets (e.g. price data) is stored in a
     [fst](https://www.fstpackage.org/) file. Smaller data is kept in

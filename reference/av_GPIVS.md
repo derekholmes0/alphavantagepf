@@ -32,3 +32,10 @@ Graphs Spread of first option less second option
 [`av_runShiny_addFunctions()`](https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny_addFunctions.md)
 
 ## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Plot 50 delta calls 1 month out for three tickers
+# From App command line: IBM;SPY GPIVS
+} # }
+```

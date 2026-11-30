@@ -18,6 +18,8 @@
   : av_add_analytic
 - [`av_add_assetgroups()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_assetgroups.md)
   : Add asset lists
+- [`av_add_descriptives()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_descriptives.md)
+  : Add or download Descriptive Data
 - [`av_add_earn()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.md)
   : Add or download Earnings Data
 - [`av_add_options()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.md)

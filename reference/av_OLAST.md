@@ -33,3 +33,10 @@ vignette for managing the options data stream.
 [`av_runShiny_addFunctions()`](https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny_addFunctions.md)
 
 ## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Last term structures for IBM and SPY
+# From App command line: IBM;SPY OLAST
+} # }
+```

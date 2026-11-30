@@ -35,3 +35,14 @@ below:
 [`av_runShiny_addFunctions()`](https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny_addFunctions.md)
 
 ## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Plot 50 delta calls 1 month out for three tickers
+# From App command line: IBM;SPY;QQQ GPIV
+# Plot  25 delta calls 2 months out for three tickers
+# From App command line: IBM;SPY;QQQ GPIV mo_2 C25
+# Plot 2 month options and 1 month 25 delta options for SPY, along with 1 month 50delta default
+# From App command line: SPY,mo_2,C25;SPY,mo_1,C25;SPY GPiV
+} # }
+```

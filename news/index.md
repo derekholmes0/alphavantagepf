@@ -1,25 +1,43 @@
 # Changelog
 
-## alphavantagepf 0.9.242
+## alphavantagepf 0.9.25
 
-### New Features
+### New Features: Code
 
 - User defined functions can return a list of signatures, so one
   function can provide multiple commands.
-- New functions: RCOR, GOTP, GOTI for optimal trend fitting. See [avpf
-  Shiny FUnctions](https://github.com/derekholmes0/avpfshinyFuncs)
-- Option database maintenance using Arrow
-  - Lazy loading of implied volatility data
 - Options page has setting for user functions directory
   - [`av_load_shinydata()`](https://derekholmes0.github.io/alphavantagepf/reference/av_load_shinydata.md)
-    now adds all user functions in a given directory
-  - New Functions added to separate [GitHub
-    repository](https://github.com/derekholmes0/avpfshinyFuncs)
-  - New functions GPIV
-- SSVI Implied volatility surface calculations. See
-  [vignette](file:///C:/Users/DFH/alphavantagepf/docs/articles/ShinyApp_3A_Options_Data.md)
+    now adds all user functions in a given directory, as ling as they
+    have signatures.
 - Space for two `gt()` tables after dygraphs and plots added to main
   page.
+
+### New Features: Data Management
+
+- Option database maintenance using Arrow via function
+  [`av_add_options()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.md)
+  - Lazy loading of implied volatility data
+  - SSVI Implied volatility surface calculations. See
+    [vignette](file:///C:/Users/DFH/alphavantagepf/docs/articles/ShinyApp_3A_Options_Data.md)
+- Download/maintenance of Descriptive data
+
+### New Features: Internal Functions
+
+- Implied Volatility functions: `GPIV`, `GPIVN`, `GPIVS`, `IVTS`, `OINV`
+- Drawdowns graphing `GPDD` (Needs latest version of
+  [FinanceGraphs](https://github.com/derekholmes0/FinanceGraphs) )
+
+### New Features: External Functions
+
+New Functions added to separate [GitHub
+repository](https://github.com/derekholmes0/avpfshinyFuncs).
+
+- `RCOR` for rolling correlation analysis
+- `GOTP`, `GOTI` for optimal trend fitting. See documentation for
+  details
+- `AV.ECO` for Economic Data links
+- `ASV.LPNL` Live PnL given portfolio.
 
 #### Bug Fixes
 
