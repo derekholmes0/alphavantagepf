@@ -501,7 +501,7 @@ av_runShiny_addFunctions <- function(fun_dir=NULL) {
 #' @export
 av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_data=FALSE, baddates_limits=3, verbosity="basic",
                            external_path=NULL) {
-  moneyn=yrwk=tfreq=ts=expcode=ov=open_interest=ask=bid=mark=iv=indtcopy=strike=ww=index=SOFR=NULL
+  moneyn=yrwk=tfreq=ts=expcode=ov=open_interest=ask=bid=mark=iv=indtcopy=strike=ww=index=SOFR=status=NULL
   dcat=cutlevel=new_max_DT_ENTRY=max_DT_ENTRY=NULL
   eo_path <- paste0(the_av$cachedir,"/eqopt")
   closest_deltamap <- avsd$deltamap[listnm=="closest",][,.(dcat,moneyn,cutlevel)]

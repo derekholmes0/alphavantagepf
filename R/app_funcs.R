@@ -422,11 +422,13 @@ av_active <- function(todo,rv) {
 # For the following functions: DIV
 # Good
 av_divs <- function(todo,rv) {
-  asset<-NULL
+  asset=record_date=amount=lag_close<-NULL
   out=list()
   this_symset <- form_symset(s(rv$assetline))
   if( length(eqset <- this_symset[grepl("Equity|ETF",type),]$symbol)>0 ) {
     alldivs <- rbindlist(lapply(eqset, \(x) oneticker_divs(x,rv$dtstr_hist)),fill=TRUE,use.names=TRUE)
+    allpx <- the_av$pxd[data.table(symbol=eqset),on=.(symbol)][,.(record_date=timestamp,lag_close=shift(close,1)), by=.(symbol)]
+    alldivs <- allpx[alldivs,on=.(symbol,record_date)][,let(divpct=100*amount/lag_close)][,.SD,.SDcols=!c("record_date","lag_close")]
     out<- list(alldivs |> gt.avtheme(themeset="dividends"))
   }
   else {
@@ -467,6 +469,7 @@ av_news <- function(todo,rv) {
   out<-list("NEWSGT"=get_allNews(s(rv$assetline),rv) |> gt.avtheme(themeset="news",rv$istr1))
   av_set_defaults("NEWSGT",out[["NEWSGT"]])
   av_set_defaults("starttab","news")
+  save_avs_state("the")
   return(out)
 }
 
@@ -568,6 +571,7 @@ av_optsearch <- function(todo,rv) {
     topoi<- topoi[,.SD,.SDcols=s(colstoshow[showset==rv$otodisplay,]$colstring)]
     topoi<- topoi[,symbol:=sprintf("%s %3dd %s",symbol,daysExp,type)]
     out[["DGT1"]] <- topoi |> gt.avtheme(themeset="filteredopts", rv$assetline, rv$otodisplay) |> tab_header("3 highest Open Interest")
+    save_avs_state("the")
   }
   else {
     quick_message(" ... No options found")

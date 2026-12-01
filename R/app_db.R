@@ -460,6 +460,7 @@ save_avs_state <- function(todo="all",msg="", alt_fst_set=NULL, ts_update=TRUE) 
   }
   if(grepl("all|the",todo)) {
     unames <- setdiff(names(the_av),union(fst_names,nonfst_names))
+    unames <- setdiff(unames,s(avsd$defaults[var=="fn_list_nosave",]$value_str)) # New 12/1: outcopy too big
     tfile = the_av$constants_fn
     save(list=unames,envir=the_av,file=the_av$constants_fn)
     shortmsg <- paste(shortmsg,"const")

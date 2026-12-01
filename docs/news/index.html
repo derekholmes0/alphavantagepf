@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.25</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.251</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.25" id="alphavantagepf-0925">alphavantagepf 0.9.25<a class="anchor" aria-label="anchor" href="#alphavantagepf-0925"></a></h2>
 <div class="section level3">
-<h3 id="new-features-code-0-9-25">New Features: Code<a class="anchor" aria-label="anchor" href="#new-features-code-0-9-25"></a></h3>
+<h3 id="code-0-9-25">Code<a class="anchor" aria-label="anchor" href="#code-0-9-25"></a></h3>
 <ul><li>User defined functions can return a list of signatures, so one function can provide multiple commands.</li>
 <li>Options page has setting for user functions directory
 <ul><li>
@@ -54,7 +54,7 @@
 <li>Space for two <code>gt()</code> tables after dygraphs and plots added to main page.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-data-management-0-9-25">New Features: Data Management<a class="anchor" aria-label="anchor" href="#new-features-data-management-0-9-25"></a></h3>
+<h3 id="data-management-0-9-25">Data Management<a class="anchor" aria-label="anchor" href="#data-management-0-9-25"></a></h3>
 <ul><li>Option database maintenance using Arrow via function <code><a href="../reference/av_add_options.html">av_add_options()</a></code>
 <ul><li>Lazy loading of implied volatility data</li>
 <li>SSVI Implied volatility surface calculations. See <a href="file:///C:/Users/DFH/alphavantagepf/docs/articles/ShinyApp_3A_Options_Data.html">vignette</a>
@@ -63,10 +63,11 @@
 <li>Download/maintenance of Descriptive data</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-internal-functions-0-9-25">New Features: Internal Functions<a class="anchor" aria-label="anchor" href="#new-features-internal-functions-0-9-25"></a></h3>
+<h3 id="internal-functions-0-9-25">Internal Functions<a class="anchor" aria-label="anchor" href="#internal-functions-0-9-25"></a></h3>
 <ul><li>Implied Volatility functions: <code>GPIV</code>, <code>GPIVN</code>, <code>GPIVS</code>, <code>IVTS</code>, <code>OINV</code>
 </li>
 <li>Drawdowns graphing <code>GPDD</code> (Needs latest version of <a href="https://github.com/derekholmes0/FinanceGraphs" class="external-link">FinanceGraphs</a> )</li>
+<li>Dividends changed to <code>DVD</code>, includes Dividend return</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-external-functions-0-9-25">New Features: External Functions<a class="anchor" aria-label="anchor" href="#new-features-external-functions-0-9-25"></a></h3>
@@ -84,6 +85,7 @@
 <ul><li>
 <code><a href="../reference/av_get_pf.html">av_get_pf()</a></code> now works when constants not initially set up.</li>
 <li>Reduced save state calls on data download</li>
+<li>Issue with corruption of state files when outputs are too large fixed. Good Speed improvement as well.</li>
 </ul></div>
 </div>
 </div>

@@ -100,7 +100,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
 
     if (missing(symbol)) symbol <- NULL
     if (any(is.na(symbol))) {
-      message_if_red(!(verbose=="suppress"),"av_get_pf: Symbol is NA, returning empty data.table")
+      message_if_red(verbose,"av_get_pf: Symbol is NA, returning empty data.table")
       return(data.table())
     }
 
@@ -161,7 +161,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
     content_type <- httr::http_type(response)
 
     the_av$timelist <- as.list(as.numeric(c(calls_in_last_min,Sys.time())))
-    if(!(verbose=="suppress")) {
+    if(verbose) {
         urlset = strsplit(url,"&")[[1]]
         zz=lapply(urlset, \(x) message(sprintf("%-45s",strsplit(x,"=")[[1]])))
         message("> response: ",httr::status_code(response), " type: ",content_type, "... url copied to clipboard")
@@ -180,7 +180,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
         content <- httr::content(response, as = "text", encoding = "UTF-8")
         content_list <- content |> jsonlite::fromJSON()
         if ("Error Message" %in% names(content_list)) {
-            message_if_red(!(verbose=="suppress"),"av_get_pf:", content_list[[1]])
+            message_if_red(verbose,"av_get_pf:", content_list[[1]])
             return(data.frame())
         }
         # Detect good/bad call
@@ -214,7 +214,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
             params <- paste(names(params_list), params_list, sep = "=", collapse = ", ")
             params <- gsub("av_fun","function",params)
             content <- content  |> paste(". API params used: ", params)
-            message_if_red(!(verbose=="suppress"),"av_get_pf Error: ", content)
+            message_if_red(verbose,"av_get_pf Error: ", content)
             return(data.table::data.table())
         }
     }
@@ -255,7 +255,7 @@ av_get_pf <- function(symbol, av_fun, symbolvarnm="symbol",dfonerror=TRUE,melted
     # Deal with permissionings messages
     if("variable" %in% names(content)) {
       if(nrow(msgset <- content[variable=="message",]) >0 ) {
-        message_if(!(verbose=="suppress"),msgset[1,"value_str"])
+        message_if(verbose,msgset[1,"value_str"])
         return(content[])
       }
     }

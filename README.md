@@ -55,7 +55,7 @@ print(avpf_api_key())
 avpf_set_request_pace(60)
 #> [32mRestored state (all) from c:/t/avsh set_request_pace[0m
 #> [31mSetting Max requests per minute to 60 and saving to constants[0m
-#> [32mSave State (the) or ( const) from 'avpf_set_request_pace' at 30-07:58:S[0m
+#> [32mSave State (the) or ( const) from 'avpf_set_request_pace' at 01-11:57:S[0m
 #> NULL
 ```
 
@@ -308,7 +308,8 @@ into one common format. That effort requires knowing what asset class
 each ticker belongs to, since there are different API calls for each.
 Asset classes are determined by comparing them with pre-downloaded[^3]
 symbol lists, or asssumed to be currencies if they are of the standard
-`[[:alpha:]]*3/[[:alpha:]]*3` format. [Options
+`[[:alpha:]]*3/[[:alpha:]]*3` format.\
+[Options
 data](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_Options_Data.html)
 can also be stored and summarized into fair value implied volatilities.
 
@@ -331,7 +332,7 @@ This package has several functions which can help users to download and
 maintain large sets of financial data. Details are in [Data Management
 Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3_Data_Management.html)
 and [Options Management
-Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_OPtions_Data.html).
+Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_Options_Data.html).
 Current functions available include
 
 | R Function | Description |

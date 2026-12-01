@@ -208,8 +208,8 @@ Price, dividend and earnings data are all stored internally in `data.table()` fo
 [av_get_pf()](https://derekholmes0.github.io/alphavantagepf/reference/av_get_pf.html)
 calls.  One of the key contributions of this package is to standardize different [Alpha Vantage API](https://www.alphavantage.co/) output forms into
 one common format.  That effort requires knowing what asset class each ticker belongs to, since there are different API calls for each.  Asset classes are determined
-by comparing them with pre-downloaded[^3] symbol lists, or asssumed to be currencies if they are of the standard `[[:alpha:]]*3/[[:alpha:]]*3` format.  [Options
-data](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_Options_Data.html) can also be stored and summarized into fair value implied
+by comparing them with pre-downloaded[^3] symbol lists, or asssumed to be currencies if they are of the standard `[[:alpha:]]*3/[[:alpha:]]*3` format.  
+[Options data](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_Options_Data.html) can also be stored and summarized into fair value implied
 volatilities.
 
 #### Adding data
@@ -224,7 +224,7 @@ than can be downloaded for one-off analyses.
 
 This package has several functions which can help users to download and maintain large sets of financial data.  Details are in 
 [Data Management Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3_Data_Management.html) and
-[Options Management Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_OPtions_Data.html).  Current
+[Options Management Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3A_Options_Data.html).  Current
 functions available include
 
 |R Function|Description|

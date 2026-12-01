@@ -141,7 +141,7 @@ iv_one_symbol <- function(thissymbol,dtset, minobs=12, winsorlevel=0.05,ds=NULL)
     ktoget = cmo_mats[ avsd$deltamap[listnm=="cm",.(dtoexp,cexpcode)], on=.(dtoexp), roll=T]
     grid_cmo = grid[ktoget,on=.(expcode),allow.cartesian=TRUE][,T:=dtoexp/365]
     grid_cmo$iv = predict_iv(fit, grid_cmo$k, grid_cmo$T)
-    tortn = rbindlist(list(grid[,.(ts,expcode,moneyn,strike,k,iv)],grid_cmo[,.(ts,expcode=cexpcode,moneyn,strike,k,iv)]))
+    tortn = rbindlist(list(grid[,.(ts,expcode,moneyn,strike,k,iv,dtoexp=365*T)],grid_cmo[,.(ts,expcode=cexpcode,moneyn,strike,k,iv,dtoexp)]))
     tortn = tortn[is.finite(iv)] # Sometimes not enough tenors are liquid
     return(tortn)
   }
