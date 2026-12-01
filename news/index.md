@@ -2,7 +2,7 @@
 
 ## alphavantagepf 0.9.25
 
-### New Features: Code
+### Code
 
 - User defined functions can return a list of signatures, so one
   function can provide multiple commands.
@@ -13,7 +13,7 @@
 - Space for two `gt()` tables after dygraphs and plots added to main
   page.
 
-### New Features: Data Management
+### Data Management
 
 - Option database maintenance using Arrow via function
   [`av_add_options()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.md)
@@ -22,11 +22,12 @@
     [vignette](file:///C:/Users/DFH/alphavantagepf/docs/articles/ShinyApp_3A_Options_Data.md)
 - Download/maintenance of Descriptive data
 
-### New Features: Internal Functions
+### Internal Functions
 
 - Implied Volatility functions: `GPIV`, `GPIVN`, `GPIVS`, `IVTS`, `OINV`
 - Drawdowns graphing `GPDD` (Needs latest version of
   [FinanceGraphs](https://github.com/derekholmes0/FinanceGraphs) )
+- Dividends changed to `DVD`, includes Dividend return
 
 ### New Features: External Functions
 
@@ -44,6 +45,8 @@ repository](https://github.com/derekholmes0/avpfshinyFuncs).
 - [`av_get_pf()`](https://derekholmes0.github.io/alphavantagepf/reference/av_get_pf.md)
   now works when constants not initially set up.
 - Reduced save state calls on data download
+- Issue with corruption of state files when outputs are too large fixed.
+  Good Speed improvement as well.
 
 ## alphavantagepf 0.9.1
 
