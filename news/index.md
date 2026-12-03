@@ -46,7 +46,7 @@ repository](https://github.com/derekholmes0/avpfshinyFuncs).
   now works when constants not initially set up.
 - Reduced save state calls on data download
 - Issue with corruption of state files when outputs are too large fixed.
-  Good Speed improvement as well.
+- Multiple speed enhancements by reducing caching calls.
 
 ## alphavantagepf 0.9.1
 
