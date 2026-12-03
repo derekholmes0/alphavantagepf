@@ -1,7 +1,8 @@
 #source("./R/utilities.R")
-tver<-"0.9.251" # Should match DESCRIPTIONS
+tver<-"0.9.252" # Should match DESCRIPTIONS
 
 
+# 0.9.252: large lists to rds
 # 0.9.251: Fix outcopy explosion
 # 0.9.25: Descriptive data
 # 0.9.244: verbosity cleanup

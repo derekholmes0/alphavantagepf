@@ -400,7 +400,6 @@ av_active <- function(todo,rv) {
     o2 <- fg_scatplot(toplot_idx,"rtnidx ~ mktrtnidx + color:symbol + point:label", "lmnoeqn",n_color_switch=10,
                       title=paste0("TR Level vs Level ",rv$dtstr_hist),axislabels="Asset TR Index;Index TR Index")
     out[["SCAT1"]] <- patchwork::wrap_plots( rtnscatall[[1]],o2,ncol=2)
-
     anames <- s(rv$assetline)
     corr_idx = toplot_idx[,.(value=cor(rtn,mktrtn,method="kendall")), by=.(symbol)][,let(variable="coridx", name=paste0(">>> ",combassetlist[1]))]
     corr_tr <- dcast(toplot_idx[,artn:=rtn-mktrtn],timestamp ~ symbol, value.var="rtn")

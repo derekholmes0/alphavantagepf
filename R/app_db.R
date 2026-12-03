@@ -392,11 +392,13 @@ restore_avs_state <- function(todo="all",skip=FALSE,msg="",lazyloadnames="") {
     return()
   }
   if(grepl("all|inv",todo) & file.exists(the_av$fn_list[["nonfst"]] %||% "returnfalse")) {
+    list_names <- names(grepv(".RD", the_av$fn_list, ignore.case=TRUE))
+    lapply(setdiff(list_names,"nonfst"), \(x) { load(the_av$fn_list[[x]],envir=the_av) })
     load(the_av$fn_list[["nonfst"]]) # loads allnonfst
     lapply(names(allnonfst),\(x) assign(x,allnonfst[[x]],envir=the_av))
   }
   if(grepl("all|px",todo)) {
-    fst_names <- setdiff( names(the_av$fn_list), "nonfst")
+    fst_names <- names(grepv("fst$", the_av$fn_list))
     fst_names <- setdiff(fst_names,s(avsd$defaults[var=="fn_list_lazy",]$value_str))
     rtn <- lapply(fst_names, \(x)
       if( file.exists( the_av$fn_list[[x]] )) {
@@ -442,11 +444,7 @@ save_avs_state <- function(todo="all",msg="", alt_fst_set=NULL, ts_update=TRUE) 
   # Price and earnings in one fst file, everythign else in inventory file
   fst_names <- alt_fst_set %||% setdiff( names(the_av$fn_list), "nonfst")
   nonfst_names <-  dump_state()[classtype=="data.table" & !(nm %in% fst_names),]$nm
-  if(grepl("all|nonpx",todo)) {
-    allnonfst <- setNames(lapply(nonfst_names,\(x) get(x,envir=the_av)), nonfst_names) # So we save a few extra things
-    save(allnonfst,file=the_av$fn_list[["nonfst"]])
-    shortmsg <- paste(shortmsg,"nonfst")
-  }
+  # All data in fst files
   if(grepl("all|px|fst",todo)) {
     # Skip this if data is coming from OUTSIDE the app.  Login on command run will then reload the data
     if(ts_update) {
@@ -458,10 +456,21 @@ save_avs_state <- function(todo="all",msg="", alt_fst_set=NULL, ts_update=TRUE) 
     })
     shortmsg <- paste(shortmsg," fst ")
   }
+  # All larger data.tables in separate files, All smaller data.tables in one file, all must be specified in constants
+  if(grepl("all|nonpx",todo)) {
+    list_names <- intersect(s(avsd$defaults[var=="fn_list_rds",]$value_str),dump_state()[classtype=="list",]$nm)
+    rtn <- lapply(list_names, \(x) { save(list=x,envir=the_av,file=the_av$fn_list[[x]])  })
+    allnonfst <- setNames(lapply(nonfst_names,\(x) get(x,envir=the_av)), nonfst_names) # So we save a few extra things
+    save(allnonfst,file=the_av$fn_list[["nonfst"]])
+    shortmsg <- paste(shortmsg,"nonfst")
+  }
   if(grepl("all|the",todo)) {
     unames <- setdiff(names(the_av),union(fst_names,nonfst_names))
-    unames <- setdiff(unames,s(avsd$defaults[var=="fn_list_nosave",]$value_str)) # New 12/1: outcopy too big
-    tfile = the_av$constants_fn
+    nottosave <- s(avsd$defaults[data.table(var=s("fn_list_rds;fn_list_nosave")),on=.(var)]$value_str)
+    unames <- setdiff(unames,nottosave)
+    # eqoptinv may want to put in a different file.
+    #sizes <- vapply(unames, function(o) as.numeric(object.size(get(o,envir=the_av))), numeric(1))
+    #sizes <- data.frame(name = names(sizes), MB = round(sizes / 1024^2, 2))
     save(list=unames,envir=the_av,file=the_av$constants_fn)
     shortmsg <- paste(shortmsg,"const")
   }

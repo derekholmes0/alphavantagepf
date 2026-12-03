@@ -511,7 +511,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
   if(!exists("eqoptinv",envir=the_av)) {
     tsymlist <- symbols
     if(is.null(symbols)) {
-      message_if_red(TRUE,"No symbols specified and we're just starting out, so adding SPY only")
+      message_if_red(!(todo=="reconstruct_inventory"),"No symbols specified and we're just starting out, so adding SPY only")
       tsymlist <- c("SPY")
     }
     eqoptinv <- list("datelist"=data.table(),"inv"=data.table(),"last"=data.table())
@@ -665,7 +665,7 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
       eqoptinv[["last"]] <- DTUpsert(eqoptinv[["last"]], eqoptinv_toadd[["last"]], c("symbol","contractid"),fill=TRUE)
     }
     the_av$eqoptinv <- copy(eqoptinv)
-    save_avs_state("the",msg="Update Options")
+    save_avs_state("nonpx",msg="Update Options")
     setTimeStamp("end_inventory")
     message_if_green(verbosity("all|px"),"Updated option inventory in ",print_time(timelist,"end_upsert","end_inventory"), "sec")
   }

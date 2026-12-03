@@ -80,27 +80,28 @@ av_set_default_set <- function(setset,rv,save="all") {
 av_set_caching_directories <- function() {
   var=NULL
   t_dir <- the_av$cachedir %||% the_av$defaultcachedir
+  # fst
   fst_names <- s(avsd$defaults[var=="fn_list_fst",]$value_str)
   fn_list <- setNames(paste0(t_dir,"/avpf_",fst_names,".fst"),fst_names)
+  # lists
+  list_names <- s(avsd$defaults[var=="fn_list_rds",]$value_str)
+  fn_list_2 <- setNames(paste0(t_dir,"/avpf_",list_names,".rds"),list_names)
+  # everything else
   fn_list[["nonfst"]] <- paste0(t_dir,"/avpf_nonfst.RD")
-  assign("fn_list",as.list(fn_list),envir=the_av)
+  assign("fn_list",as.list(c(fn_list,fn_list_2)),envir=the_av)
+  save_avs_state("the")
 }
 
 #' Extract data from Alpha Vantage retuned data
 #'
 #' @name av_make_funcmap
-#'
 #' @returns function map dat.table, also written to data directory
-#'
 #' @details Creates a data.table with API signatures and default values for Alphavantage API calls
-#'
 #' @seealso [av_get_pf()]
-#'
 #' @examples
 #' \dontrun{
 #' av_make_funcmap()
 #' }
-#'
 #' @import data.table
 #' @export
 av_make_funcmap <- function() {
