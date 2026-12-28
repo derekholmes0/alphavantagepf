@@ -232,16 +232,23 @@ functions available include
 |[av_add_px()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_px.html)|Maintain price or time series data|
 |[av_add_earn()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.html)|Maintain historical and forecast earnings data|
 |[av_add_descriptives()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_descriptives.html)|Maintain descriptive data|
+|[av_add_FRED()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.html)|Add data from Federal Reserves FRED service|
 |[av_add_options()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.html)|Maintain options data and calculate IV surfaces|
 
-As an example of using the first function, suppose we wish to plot two fixed income ETFs against Fed Funds.  We can use e.g. `quantmod` to download and add the data. All we need to do is ensure that
-we have the symbol, a `Date`-classed field and a `close` field.
+As an example of using the first function, suppose we wish to plot two fixed income ETFs against Fed Funds.  We can use e.g. `quantmod` to download and add Fed Funds data. 
+All we need to do is ensure that we have the symbol, a `Date`-classed field and a `close` field.  To add the data directly, use the following:
 
 ```{r, eval=FALSE, echo=TRUE, out.width="100%"}
 suppressMessages(require(quantmod))
 ffdta <- as.data.table(quantmod::getSymbols("FEDFUNDS",src="FRED",auto.assign=FALSE))
 ffdta <- ffdta[,.(DT_ENTRY=index,close=FEDFUNDS,symbol="FEDFUNDS")]
 av_add_px(ffdta)
+```
+
+Another way would be to call `av_add_FRED()` as a ticker called `SOFRON` would be to call
+
+```{r, eval=FALSE, echo=TRUE, out.width="100%"}
+av_add_FRED("SOFR",symbol="SOFRON")
 ```
 
 ![Combining two data sources](man/figures/FIwFEDFUNDS.jpg)

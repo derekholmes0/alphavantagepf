@@ -81,7 +81,6 @@ av_dumprv <- function(todo,rv) {
   inputId<-NULL
   tnames <- names(rv)
   tortn <- data.table(inputId=tnames, type=sapply(tnames, \(x) paste0(class(rv[[x]]))), current_value=rv[tnames])
-  tortn[inputId=="avapikey",]$current_value<-"<<redacted>>"
   tortn<- tortn[!grepl("shinyAction",type),]
   return(list(tortn |> gt() |> gt.basetheme(sizepct=70)))
 }
@@ -226,7 +225,7 @@ av_earnest <- function(todo,rv) {
 }
 
 # For the following functions: SCAT SCATI SCATD
-# Good
+#
 av_scat <- function(todo,rv) {
   x_close=y_close=NULL
   todolist <- s(toupper(todo),"[ ]+",pad=1)

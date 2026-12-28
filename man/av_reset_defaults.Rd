@@ -4,12 +4,10 @@
 \alias{av_reset_defaults}
 \title{Extract data from Alpha Vantage retuned data}
 \usage{
-av_reset_defaults(fileopts = FALSE, keep_apikeys = TRUE, resetgrep = "*")
+av_reset_defaults(fileopts = FALSE, resetgrep = "*")
 }
 \arguments{
 \item{fileopts}{(default: FALSE)  If TRUE, then remove all files and subdirectories}
-
-\item{keep_apikeys}{(default: TRUE) Keep whatever API keys are stored}
 
 \item{resetgrep}{(default "*") Only reset grepped default variables}
 }
@@ -20,7 +18,7 @@ No return
 Extract data from Alpha Vantage retuned data
 }
 \details{
-Resets \code{\link[=av_runShiny]{av_runShiny()}} defaults to original (newly installed) state
+Resets \code{\link[=av_runShiny]{av_runShiny()}} defaults to original (newly installed) state.  API keys are preserved
 }
 \examples{
 \dontrun{

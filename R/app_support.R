@@ -62,7 +62,7 @@ form_symset <- function(tickers, force=FALSE, typegrep="*",delay=0) {
   symnew_user <- data.table()
   if( length(newtickers)>0 ) {
     symnew_user <- data.table(symbol=newtickers,type="user",currency="USD",matchScore=1,list_ts=Sys.Date())
-    the_av$tickerlist <- DTUpsert(the_av$tickerlist,symnew_user[,.(symbol,name=symbol,type,list_ts)],c("symbol"))
+    # tickerlist updated in av_add_px
   }
   # Collect all together, inferable = ix,crpt,fx
   symset <- rbindlist(list(symset,symnew_inferable,symnew_eq_inlistings,symnew_eq_nonus,symnew_user),fill=TRUE,use.names=TRUE)
@@ -336,7 +336,6 @@ one_px_ts <- function(toplot,rv,title="Prices",mean_gap_implies_step=4,extra_ann
     }
     eventset <- rbindlist(list(eventset, teventset),fill=TRUE,use.names=TRUE)
   }
-  #cAssign("fgdt;title;events;dt_window;tanno;extra_anno;rv;xstepcols;trebase")
   #extraargs = ldots[setdiff(names(ldots), c("splitcols","stepcols","event_ds","hilightcols"))]
   # do.call(g, c(list(x), ldots))
   allannos <- ldots$annotations %||% paste0(c(tanno,extra_anno),collapse=";")

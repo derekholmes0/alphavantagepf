@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.251</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,10 +76,7 @@ Those calls are integrated into a Shiny (and functional) interface which seamles
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"alphavantagepf"</span>)</span></code></pre></div>
 <p>Load the package.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/derekholmes0/alphavantagepf" class="external-link">alphavantagepf</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; Registered S3 method overwritten by 'quantmod':</span></span>
-<span><span class="co">#&gt;   method            from</span></span>
-<span><span class="co">#&gt;   as.zoo.data.frame zoo</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/derekholmes0/alphavantagepf" class="external-link">alphavantagepf</a></span><span class="op">)</span></span></code></pre></div>
 <p>Set your API key obtained from <a href="https://www.alphavantage.co/" class="external-link">Alpha Vantage</a>. If you have paid access, include an additional argument with your entitlement status, which is one of two strings “delayed” or “realtime”. “delayed” may be needed for some historical quotes. You may also want to set a request pace consistent with your data plan, using <a href="https://derekholmes0.github.io/alphavantagepf/reference/avpf_set_request_pace.html">avpf_set_request_pace()</a></p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/avpf_api_key.html">avpf_api_key</a></span><span class="op">(</span><span class="st">"YOUR_API_KEY"</span>,<span class="st">"delayed"</span><span class="op">)</span></span>
@@ -88,7 +85,7 @@ Those calls are integrated into a Shiny (and functional) interface which seamles
 <span><span class="fu"><a href="reference/avpf_set_request_pace.html">avpf_set_request_pace</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">Restored state (all) from c:/t/avsh set_request_pace</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BB0000;">Setting Max requests per minute to 60 and saving to constants</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">Save State (the) or ( const) from 'avpf_set_request_pace' at 01-11:57:S</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">Save State (the) or ( const) from 'avpf_set_request_pace' at 28-11:52:S</span></span></span>
 <span><span class="co">#&gt; NULL</span></span></code></pre></div>
 <p>If you want to use the Shiny interface, you can launch it using the command <a href="https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny.html">av_runShiny()</a>, which will fill in the API keys if they have been set, or direct you to set them if not.</p>
 </div>
@@ -312,17 +309,24 @@ ETF RV
 <td align="left">Maintain descriptive data</td>
 </tr>
 <tr>
+<td align="center"><a href="https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.html">av_add_FRED()</a></td>
+<td align="left">Add data from Federal Reserves FRED service</td>
+</tr>
+<tr>
 <td align="center"><a href="https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.html">av_add_options()</a></td>
 <td align="left">Maintain options data and calculate IV surfaces</td>
 </tr>
 </tbody>
 </table>
-<p>As an example of using the first function, suppose we wish to plot two fixed income ETFs against Fed Funds. We can use e.g. <code>quantmod</code> to download and add the data. All we need to do is ensure that we have the symbol, a <code>Date</code>-classed field and a <code>close</code> field.</p>
+<p>As an example of using the first function, suppose we wish to plot two fixed income ETFs against Fed Funds. We can use e.g. <code>quantmod</code> to download and add Fed Funds data. All we need to do is ensure that we have the symbol, a <code>Date</code>-classed field and a <code>close</code> field. To add the data directly, use the following:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="va"><a href="https://www.quantmod.com/" class="external-link">quantmod</a></span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ffdta</span> <span class="op">&lt;-</span> <span class="fu">as.data.table</span><span class="op">(</span><span class="fu">quantmod</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/quantmod/man/getSymbols.html" class="external-link">getSymbols</a></span><span class="op">(</span><span class="st">"FEDFUNDS"</span>,src<span class="op">=</span><span class="st">"FRED"</span>,auto.assign<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ffdta</span> <span class="op">&lt;-</span> <span class="va">ffdta</span><span class="op">[</span>,<span class="fu">.</span><span class="op">(</span>DT_ENTRY<span class="op">=</span><span class="va">index</span>,close<span class="op">=</span><span class="va">FEDFUNDS</span>,symbol<span class="op">=</span><span class="st">"FEDFUNDS"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="reference/av_add_px.html">av_add_px</a></span><span class="op">(</span><span class="va">ffdta</span><span class="op">)</span></span></code></pre></div>
+<p>Another way would be to call <code><a href="reference/av_add_FRED.html">av_add_FRED()</a></code> as a ticker called <code>SOFRON</code> would be to call</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/av_add_FRED.html">av_add_FRED</a></span><span class="op">(</span><span class="st">"SOFR"</span>,symbol<span class="op">=</span><span class="st">"SOFRON"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/FIwFEDFUNDS.jpg" alt="Combining two data sources"> #### Getting data and interacting with the app from the console</p>
 <p>In addition to reading the price files directly, data can be captured for use in other apps or ad-hoc analyses in in two ways:</p>
 <ul>

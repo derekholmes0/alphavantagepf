@@ -67,10 +67,12 @@ avsh_set_tabtitle <- function(newtext="DETAIL",tabnm="detail",makefocus=TRUE) {
 #' `dump_inv(invgrep="*")`
 #' `dump_assetgroups()`
 #' `dump_captured(todo="byfunction")`
+#' `dump_userkeys(inkey=NULL)`
 #' `av_shiny_px()`
 #' @param stategrep : Grep string for internal state parameters, either a class or a name
 #' @param todo : One of c("byfunction","pxhist",any av function name)
 #' @param invgrep : A regular expression string
+#' @param inkey : If specified, key value for `inkey` as string.
 #' @param trunc_length : (default: 35)  Maximumlength of character values returned.
 #' @returns data.table with desired data.
 #' @seealso [av_runShiny()]
@@ -106,7 +108,6 @@ dump_state <- function(stategrep="*", trunc_length=35) {
     }
   }
   # Comment out after creating vignettes
-  #outdump[nm=="avapikey",]$toget<-"Hidden"
   #-------------------
   return(outdump[order(classtype,nm)])
 }
@@ -125,11 +126,8 @@ dump_inv <- function(invgrep="*") {
     if( invgrep=="invmissing" ) {
       return( the_av$des[,.(nlines=.N), by=.(symbol)][the_av$listings, on=.(symbol)] )
     }
-
-    return(the_av$eqoptinv$inv)
   }
-
-  return(the_av$pxinv[grepl(invgrep,symbol,ignore.case=TRUE),])
+  return(the_av$pxinv[grepl(invgrep,symbol,ignore.case=TRUE),][order(-end_dt)])
 }
 
 #'
@@ -145,6 +143,21 @@ dump_assetgroups <- function() {
 dump_av_funcs <- function() {
   return(the_av$avsh_funcs)
 }
+
+#'
+#' @rdname av_state_interface
+#' @export
+dump_userkeys <- function(inkey=NULL) {
+  valname=NULL
+  tortn <- the_av$userkeys
+  if(is.character(inkey)) {
+    tortn <- NULL
+    udt <- the_av$userkeys[valname==inkey,]$value
+    if(length(udt)>0) tortn <- udt
+  }
+  return(tortn)
+}
+
 
 #'
 #' @rdname av_state_interface

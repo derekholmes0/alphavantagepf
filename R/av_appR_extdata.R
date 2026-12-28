@@ -1,3 +1,7 @@
+# ==========================================================================================================
+# DATA FROM ALPHAVANTAGE
+# ==========================================================================================================
+
 #'
 #' @name av_add_px
 #' @title Add or download Price or Time Series Data
@@ -5,10 +9,20 @@
 #' @param indta (default: NULL) A data.frame with the following minimal columns: `c(symbol,timestamp,close)`.
 #' Other variables added could be `c(adjusted_close,open,high,low,volume,dividend_amount,split_coefficient)`
 #' If `adjusted_close` is not in the dataset, it will be set to `close`
-#' @param assettypes (default NULL)  An optional data.frame with minimal columns `c(symbol,type,currency,name)` with
-#' descriptive data for the assets given in `indta`.  If not specified, a call to `av_get_pf(.,"SYMBOL_SEARCH")`
-#' is necessary to determine the asset type (one of `c("Equity","ETF","FX","Index","Crypto")`) for subsequent
-#' calls to [av_get_pf()]
+#' @param assettypes (default NULL)  An optional data.frame containing descriptive data for the assets given in `indta`.
+#' If not specified, a call to `av_get_pf(.,"SYMBOL_SEARCH")` is necessary to determine the asset type
+#' (one of `c("Equity","ETF","FX","Index","Crypto")`) for subsequent calls to [av_get_pf()].  If specified, must contain
+#' the following columns
+#'
+#' |Column Name|Required|Description|
+#' |:---------:|:-:|:----------------------|
+#' |`symbol`|Y|Identifier to be used in all analytics, e.g. an Equity Ticker|
+#' |`name`|Y|A descriptive name for the series|
+#' |`type`||Type of time series, defaults to `"user"`|
+#' |`currency`||Currency of denomination, defaults to `USD`|
+#' |`src`||Source for the data, if needed|
+#' |`ext_ticker`||Alternative identifier to be used for downloading|
+#'
 #' @param equitylist (default NULL) If specified, function will get equity prices from `av_get_pf`.  `indta` can be
 #' null or is otherwise ignored.
 #' @param dtstr (default `"-30y::"`). Date range to download if applicable.
@@ -39,15 +53,19 @@
 #' @importFrom stats setNames
 #' @export
 av_add_px <- function(indta=NULL,assettypes=NULL,equitylist=NULL,dtstr="-30y::") {
+  src=ext_ticker=list_ts=NULL
   av_load_shinydata(addfuncs=FALSE)
   if(!is.null(assettypes)) {
-    assettypes <- as.data.table(assettypes)[,symbol:=toupper(symbol)] }
+    assettypes <- as.data.table(assettypes)[,symbol:=toupper(symbol)]
+    if( message_if_red(length(setdiff(s("symbol;name"),colnames(assettypes)))>0,
+                   "av_add_px: Asettypes needs minimial set of columns") ) return()
+    assettypes_defaults <- data.table(type="user",currency="USD",ext_ticker=NA_character_,src="user")
+    assettypes <- coalesce_DT_byentry(assettypes,assettypes_defaults)
+  }
   if(!is.null(indta)) {
     indta <- as.data.table(indta)
     firstdate <- find_col_bytype(indta,lubridate::is.instant)
-    if (is.null(firstdate)) {
-      stop("av_add_data: Need a timestamp column")
-    }
+    if (is.null(firstdate)) stop("av_add_data: Need a timestamp column")
     indta <- data.table(indta)[,symbol:=toupper(symbol)][]
     setnames(indta,firstdate,"timestamp")
     check_min_colset(indta,s("symbol;timestamp;close"))
@@ -70,6 +88,9 @@ av_add_px <- function(indta=NULL,assettypes=NULL,equitylist=NULL,dtstr="-30y::")
   # need (symbol=TICKER,type="user",currency="USD",name=TICKER)
   newinv <- get_inv(symbolset,override_symset=assettypes)[]
   the_av$pxinv <- DTUpsert(the_av$pxinv, newinv, c("symbol"),fill=TRUE)
+  the_av$tickerlist <- DTUpsert(the_av$tickerlist,
+                                assettypes[type=="user",][,.(symbol,name,type,currency,src,ext_ticker,list_ts)],
+                                c("symbol","src","currency"), fill=TRUE)
   save_avs_state("the,nonpx",msg="av_add_px",ts_update=FALSE)
 }
 
@@ -212,6 +233,10 @@ av_add_descriptives <- function(equitylist=NULL, maxage=0, n_holdings=15,  flush
   return(list_to_get)
 }
 
+# ==========================================================================================================
+# USER DATA
+# ==========================================================================================================
+
 #' Load ShinyApp data from Cache
 #'
 #' @name av_load_shinydata
@@ -227,8 +252,8 @@ av_load_shinydata <- function(item=NULL,addfuncs=TRUE) {
   if(is.null(item)) {
     restore_avs_state("all")
     the_av$outcopy<-list()
-    options(av_api_key = the_av$avapikey)
-    options(av_api_entitlement = the_av$avapientitlement)
+    options(av_api_key = dump_userkeys("av_key"))
+    options(av_api_entitlement = dump_userkeys("av_entitlement"))
     update_tickerlists( is.null(the_av$tickerlist) || nrow(the_av$tickerlist)<=0 || (max(the_av$tickerlist$list_ts)<=Sys.Date()-4) )
     message_if(verbosity("all|state"),"Loading avShiny Internal data.  Use dump_state() to see what's available")
     if(addfuncs==TRUE) {
@@ -248,53 +273,6 @@ av_load_shinydata <- function(item=NULL,addfuncs=TRUE) {
     return(get(item,envir=the_av))
   }
 }
-
-#' Load Options data from parquet files
-#'
-#' @name av_load_cached_opts
-#' @title Load cached options data previously downloaded using av_add_options()
-#' @description Returns a data.table of options data given a data.table of keys desired or a set of parameters.
-#' @param optsDT (default: NULL) A data.frame of symbols and optional keys (ts, expiration, expcode, type) to join with data.
-#' @param symbols (default: NULL) Ticker or list of tickers for which option data is returned.
-#' @param dtstr (default: "") Dates for which to return options.  Works with both optsDT and symbols specfication.
-#' @returns data.table with full option data.
-#' @seealso [av_runShiny()]
-#' @examples
-#' \dontrun{
-#' opttest1=av_load_cached_opts(symbols="JPM;GS",dtstr="-2m::")
-#' loadcj = CJ(symbol=c("JPM","GS"), expcode=c("MO_1","MO_2"), type=c("call"))
-#' opttest2=av_load_cached_opts(optsDT=loadcj, dtstr="-1y::")
-#' opttest2[,.(min(ts),max(ts)), by=.(expcode,symbol,type)]
-#' }
-#' @import data.table
-#' @export
-av_load_cached_opts <- function(optsDT=NULL,symbols=NULL,dtstr="") {
-  tsymlist=.NATURAL=NULL
-  if (is.data.frame(optsDT)) {
-    if( !("symbol" %in% names(optsDT))) {
-      message_if_red(TRUE,"Input data.frame must contain symbol.")
-      return(NULL)
-    }
-    tsymlist <- unique(optsDT$symbol)
-    optsDT <- as.data.table(optsDT)
-    setkeyv(optsDT,names(optsDT))
-  }
-  else if (is.vector(s(symbols))) {
-    tsymlist <- unique(s(symbols))
-  }
-  if( is.null(tsymlist)) { message_if_red(TRUE,"Must narrow data request somehow. No symbols"); return(NULL) }
-  ds <- arrow::open_dataset(paste0(the_av$cachedir,"/eqopt"),partitioning=c("symbol"))
-  outp <- lapply(tsymlist, \(sym) {
-    oo <- ds |> filter(symbol==sym) |>  dplyr::collect() |> as.data.table()
-    if( is.data.frame(optsDT) ) {    oo <- oo[optsDT, on=.NATURAL, nomatch=NULL] }
-    if( nchar(dtstr)>1 ) { oo <- narrowbydtstr(oo,dtstr) }
-    return(oo)
-    }
-  )
-  ds<-NULL
-  return(rbindlist(outp))
-}
-
 
 #' Add Asset Groups
 #'
@@ -323,6 +301,60 @@ av_add_assetgroups <- function(indta) {
   the_av$assetgroups <- the_av$assetgroups[nchar(ticker)>0,]
   save_avs_state("the,nonpx",msg="add_assetgroups")
 }
+
+#' Add FRED DATA
+#'
+#' @name av_add_FRED
+#' @title Add data directly from FRED
+#' @description Adds FRED tickers to [av_runShiny()] internal data.
+#' @param fredsymbol A string or list of strings with FRED symbols.  If null or blank, updates all previously downloaded FRED series
+#' @param symbol An optional string or list of strings (matching the length of `fredsymbol` with symbol names to be used in AV data.  Symbols used default to FRED symbols.
+#' @returns Nothing
+#' @seealso [av_runShiny()]
+#' @details Requires the user key `FRED_key `to be set in `AVOPTS` page
+#' @examples
+#' \dontrun{
+#' av_add_FRED("SOFR", symbol=c("SOFRON"))
+#' }
+#' @importFrom curl curl_fetch_memory
+#' @importFrom jsonlite fromJSON
+#' @export
+av_add_FRED <- function(fredsymbol=NULL, symbol=NULL) {
+  src=realtime_end=NULL
+  fredkey <- dump_userkeys("FRED_key")
+  if(is.null(fredsymbol)) {
+    ext_symlist <- the_av$tickerlist[src=="fred",]$ext_ticker
+    int_symlist <- the_av$tickerlist[src=="fred",]$symbol
+    message_if_green(TRUE,"av_add_FRED updating ",length(ext_symlist)," previously downloaded tickers ")
+  }
+  else {
+    ext_symlist <- s(fredsymbol)
+    int_symlist <- s(symbol) %||% ext_symlist
+  }
+  if( message_if_red(length(int_symlist)!=length(ext_symlist),"INternal name list different length from input list.  Aborting data add.") ) return()
+  if( message_if_red(fredkey=="notset","av_add_FRED: Need a FRED API key.  Aborting data add.") ) return()
+  dwnld_one <- function(insym,outsym) {  # Reversed from what you think it might be
+    res <- tryCatch({
+      res1 <- curl::curl_fetch_memory(paste0("https://api.stlouisfed.org/fred/series/observations?series_id=",insym,"&file_type=json&api_key=",fredkey))
+      res2 <- jsonlite::fromJSON(rawToChar(res1$content))
+      if ( message_if_red(res1$status_code != 200L,"FRED invalid request for ",insym," Error code: ",res2$error_message %||% res1$status_code) ) return()
+      res3 <- as.data.table(res2$observations)[,.(symbol=outsym,timestamp=as.IDate(date,format="%Y-%m-%d"),close=suppressWarnings(as.numeric(value)),
+                                                  ts=as.POSIXct(as.Date(realtime_end,"%Y-%m-%d")))]
+      setkeyv(res3,c("symbol","timestamp"))
+    }, error = function(e) { message_if_red(TRUE,"Unable to import ", insym, ": ", conditionMessage(e), call. = FALSE); return(NULL) })
+    url2  <- paste0("https://api.stlouisfed.org/fred/series?series_id=",insym,"&file_type=json&api_key=",fredkey)
+    thissym <- data.table(symbol=outsym,name=jsonlite::fromJSON(url2)$seriess$title,type="user",currency="USD",src="fred",ext_ticker=insym,list_ts=Sys.Date())
+    return(list(res3,thissym))
+  }
+  avres_x <- Map(dwnld_one,ext_symlist,int_symlist)  # includes load Save State
+  fred_dta <- rbindlist(lapply(avres_x,\(x) x[[1]]))
+  fred_sym <- rbindlist(lapply(avres_x,\(x) x[[2]]))
+  av_add_px(fred_dta,assettypes=fred_sym)
+}
+
+# ==========================================================================================================
+# FUNCTIONS
+# ==========================================================================================================
 
 #' Adds or removes a new command to the av_runShiny app
 #'
@@ -486,7 +518,7 @@ av_runShiny_addFunctions <- function(fun_dir=NULL) {
 #' day, and contract.
 #' * Unless `replace_data==TRUE`, only dates and symbols that need to be downloaded will.
 #' * Except the `OS S` function, all analytics run in the app require options data to be downloaded using this function.
-#' * SOFR rates are downloaded using quantmod to FRED for risk free rates.
+#' * SOFR rates are downloaded directly from FRED using [av_add_FRED()].  Make sure a FRED key is set in `AVOPTS` tab
 #' @examples
 #' \dontrun{
 #' av_add_options("update",dtstr="-1y::",symbols=c("SPY","QQQ"))
@@ -497,7 +529,6 @@ av_runShiny_addFunctions <- function(fun_dir=NULL) {
 #' @importFrom progress progress_bar
 #' @importFrom dplyr filter
 #' @importFrom fs dir_copy
-#' @importFrom quantmod getSymbols
 #' @export
 av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_data=FALSE, baddates_limits=3, verbosity="basic",
                            external_path=NULL) {
@@ -545,11 +576,10 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
   if(todo=="iv_fv") {
     restore_avs_state("lazy",lazyloadnames="iv")
     eqopt_iv <- the_av$iv %||% data.table()
-    sofrdata <- the_av$pxd[symbol=="SOFR",]
+    sofrdata <- the_av$pxd[symbol=="SOFRON",]
     if(nrow(sofrdata)<=0 || fcoalesce(max(sofrdata$timestamp), as.Date("1970-01-01"))<Sys.Date()-1) {
-      message_if_red(verbosity("all|px"),"Updating SOFR levels from FRED via quantmod")
-      sofr <- as.data.table(quantmod::getSymbols("SOFR",src="FRED",auto.assign=FALSE))[,.(DT_ENTRY=index,close=nafill(SOFR,type="locf"),symbol="SOFR")]
-      av_add_px(sofr)
+      message_if_red(verbosity("all|px"),"Updating SOFR levels from FRED")
+      av_add_FRED("SOFR", symbol=c("SOFRON"))
     }
     todo_iv <- dt_todo_loaded
     if(replace_data==FALSE & nrow(eqopt_iv)>0) {
@@ -630,9 +660,8 @@ av_add_options <- function(todo, dtstr="-1w::", symbols=NULL, freq="d", replace_
           timelist[["est_end_time"]] <- Sys.time()+length(tsymlist)*print_time(timelist,"start_sym","end_sym")
           message_if_red(verbosity("all|px|time")," Now: ",format(Sys.time(),"%H:%M:%S")," Estimated end time data collection from AV: ", format(timelist[["est_end_time"]],"%H:%M:%S"))
         }
-        message_if(verbosity("all|px|time"),"Option Symbol: ",s," gathered in ",print_time(timelist,"start_sym","end_sym"))
+        message_if(verbosity("all|px|time") & length(indates)>1,"Option Symbol: ",s,"multiple dates gathered in ",print_time(timelist,"start_sym","end_sym")," sec")
       }
-      #sAssign("dtall",suffix="a",title=paste0("After : ",s))
     }
     message_if_red(verbosity("all|px") & nrow(dtall)<=0," Symbols ",paste(tsymlist,collapse=","),": NOTHING TO UPDATE .. ") && return();
     setTimeStamp("start_upsert")
@@ -773,4 +802,51 @@ fix_optchains<- function() {
     message("... sym :",tsym, "end")
   }
 }
-# files=c("C:/t/avsh/eqopt/symbol=MSFT/part-0.parquet", "C:/t/avsh/eqopt/symbol=PG/part-0.parquet")
+
+#' Load Options data from parquet files
+#'
+#' @name av_load_cached_opts
+#' @title Load cached options data previously downloaded using av_add_options()
+#' @description Returns a data.table of options data given a data.table of keys desired or a set of parameters.
+#' @param optsDT (default: NULL) A data.frame of symbols and optional keys (ts, expiration, expcode, type) to join with data.
+#' @param symbols (default: NULL) Ticker or list of tickers for which option data is returned.
+#' @param dtstr (default: "") Dates for which to return options.  Works with both optsDT and symbols specfication.
+#' @returns data.table with full option data.
+#' @seealso [av_runShiny()]
+#' @examples
+#' \dontrun{
+#' opttest1=av_load_cached_opts(symbols="JPM;GS",dtstr="-2m::")
+#' loadcj = CJ(symbol=c("JPM","GS"), expcode=c("MO_1","MO_2"), type=c("call"))
+#' opttest2=av_load_cached_opts(optsDT=loadcj, dtstr="-1y::")
+#' opttest2[,.(min(ts),max(ts)), by=.(expcode,symbol,type)]
+#' }
+#' @import data.table
+#' @export
+av_load_cached_opts <- function(optsDT=NULL,symbols=NULL,dtstr="") {
+  tsymlist=.NATURAL=NULL
+  if (is.data.frame(optsDT)) {
+    if( !("symbol" %in% names(optsDT))) {
+      message_if_red(TRUE,"Input data.frame must contain symbol.")
+      return(NULL)
+    }
+    tsymlist <- unique(optsDT$symbol)
+    optsDT <- as.data.table(optsDT)
+    setkeyv(optsDT,names(optsDT))
+  }
+  else if (is.vector(s(symbols))) {
+    tsymlist <- unique(s(symbols))
+  }
+  if( is.null(tsymlist)) { message_if_red(TRUE,"Must narrow data request somehow. No symbols"); return(NULL) }
+  ds <- arrow::open_dataset(paste0(the_av$cachedir,"/eqopt"),partitioning=c("symbol"))
+  outp <- lapply(tsymlist, \(sym) {
+    oo <- ds |> filter(symbol==sym) |>  dplyr::collect() |> as.data.table()
+    if( is.data.frame(optsDT) ) {    oo <- oo[optsDT, on=.NATURAL, nomatch=NULL] }
+    if( nchar(dtstr)>1 ) { oo <- narrowbydtstr(oo,dtstr) }
+    return(oo)
+  }
+  )
+  ds<-NULL
+  return(rbindlist(outp))
+}
+
+

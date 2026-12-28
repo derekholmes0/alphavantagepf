@@ -35,9 +35,6 @@ Load the package.
 
 ``` r
 library(alphavantagepf)
-#> Registered S3 method overwritten by 'quantmod':
-#>   method            from
-#>   as.zoo.data.frame zoo
 ```
 
 Set your API key obtained from [Alpha
@@ -55,7 +52,7 @@ print(avpf_api_key())
 avpf_set_request_pace(60)
 #> [32mRestored state (all) from c:/t/avsh set_request_pace[0m
 #> [31mSetting Max requests per minute to 60 and saving to constants[0m
-#> [32mSave State (the) or ( const) from 'avpf_set_request_pace' at 01-11:57:S[0m
+#> [32mSave State (the) or ( const) from 'avpf_set_request_pace' at 28-11:52:S[0m
 #> NULL
 ```
 
@@ -340,18 +337,27 @@ Current functions available include
 | [av_add_px()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_px.html) | Maintain price or time series data |
 | [av_add_earn()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_earn.html) | Maintain historical and forecast earnings data |
 | [av_add_descriptives()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_descriptives.html) | Maintain descriptive data |
+| [av_add_FRED()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.html) | Add data from Federal Reserves FRED service |
 | [av_add_options()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.html) | Maintain options data and calculate IV surfaces |
 
 As an example of using the first function, suppose we wish to plot two
 fixed income ETFs against Fed Funds. We can use e.g. `quantmod` to
-download and add the data. All we need to do is ensure that we have the
-symbol, a `Date`-classed field and a `close` field.
+download and add Fed Funds data. All we need to do is ensure that we
+have the symbol, a `Date`-classed field and a `close` field. To add the
+data directly, use the following:
 
 ``` r
 suppressMessages(require(quantmod))
 ffdta <- as.data.table(quantmod::getSymbols("FEDFUNDS",src="FRED",auto.assign=FALSE))
 ffdta <- ffdta[,.(DT_ENTRY=index,close=FEDFUNDS,symbol="FEDFUNDS")]
 av_add_px(ffdta)
+```
+
+Another way would be to call `av_add_FRED()` as a ticker called `SOFRON`
+would be to call
+
+``` r
+av_add_FRED("SOFR",symbol="SOFRON")
 ```
 
 ![Combining two data sources](man/figures/FIwFEDFUNDS.jpg) \#### Getting

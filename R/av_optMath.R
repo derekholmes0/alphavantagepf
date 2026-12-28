@@ -91,7 +91,7 @@ predict_iv <- function(fit, k, T) {
 }
 
 df_from_two_dates <- function(dt1,dt2) {
-  rt <- the_av$pxd[symbol=="SOFR" & !is.na(close) & timestamp<=dt1,][,.SD[.N]]$close/100
+  rt <- the_av$pxd[symbol=="SOFRON" & !is.na(close) & timestamp<=dt1,][,.SD[.N]]$close/100
   return(1/(1+rt*as.numeric(dt2-dt1)/360))
 }
 

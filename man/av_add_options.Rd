@@ -60,7 +60,7 @@ day, and contract.
 \itemize{
 \item Unless \code{replace_data==TRUE}, only dates and symbols that need to be downloaded will.
 \item Except the \verb{OS S} function, all analytics run in the app require options data to be downloaded using this function.
-\item SOFR rates are downloaded using quantmod to FRED for risk free rates.
+\item SOFR rates are downloaded directly from FRED using \code{\link[=av_add_FRED]{av_add_FRED()}}.  Make sure a FRED key is set in \code{AVOPTS} tab
 }
 }
 \examples{
