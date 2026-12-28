@@ -4,20 +4,21 @@
 #' @noRd
 update_tickerlists <- function(reallydoingthis=TRUE,reset=FALSE) {
   from_currency=to_currency=list_ts=Abbrev=NULL
-  if(reallydoingthis==FALSE || (the_av$avapikey %||% "NOT_SET") =="NOT_SET") { return() }
+  if(reallydoingthis==FALSE || (dump_userkeys("av_key") %||% "notset") =="notset") { return() }
   if(reset==TRUE || is.null(the_av$tickerlist) ) {
     the_av$tickerlist <- data.table()
     message_if_red(verbosity("all|list"),"Resetting ticker lists  at ",format(Sys.time(),"%d-%H:%M%:S"))
   }
   # Tickers
-  if(the_av$avapikey=="YOUR_API_KEY") {
+  if(dump_userkeys("av_key") %||% "notset" =="notset") {
     message_if_red(TRUE,"Need to set API Key: App Will update ticker list on second running of app")
     return()
   }
-  indexlist <- av_get_pf("","INDEX_CATALOG")[,type:="Index"][]
-  cryptolist <- avsd$crypto_list[,.(symbol=paste0(from_currency,"/",to_currency),type="Crypto")][,name:=symbol]
+  indexlist <- av_get_pf("","INDEX_CATALOG")[,let(type="Index",src="AV",ext_ticker=symbol)][]
+  cryptolist <- avsd$crypto_list[,.(symbol=paste0(from_currency,"/",to_currency),type="Crypto",src="AV",currency=to_currency)][,
+                    let(name=symbol,ext_ticker=symbol)]
   indexlist <- rbindlist(list(indexlist,cryptolist),use.names=TRUE,fill=TRUE)[,list_ts:=Sys.Date()][]
-  the_av$tickerlist <- DTUpsert(the_av$tickerlist,indexlist,c("symbol"))
+  the_av$tickerlist <- DTUpsert(the_av$tickerlist,indexlist,c("symbol"),fill=TRUE)
 
   # Names
   listings <- av_get_pf("","LISTING_STATUS")[,list_ts:=Sys.Date()][]
@@ -576,7 +577,7 @@ kill_symbol <- function(inticker) {
   the_av$earn <- the_av$earn[!(symbol==inticker),]
   the_av$earnest <- the_av$earnest[!(symbol==inticker),]
   message_if_red(TRUE,"Removed ",inticker," from price database")
-  save_avs_state("all",msg=" Ttticker RRREdrum")
+  save_avs_state("all,nonpx",msg=" Ttticker RRREdrum")
 }
 
 kill_userdata <-function() {

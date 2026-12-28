@@ -11,10 +11,18 @@ av_add_px(indta = NULL, assettypes = NULL, equitylist = NULL, dtstr = "-30y::")
 Other variables added could be \code{c(adjusted_close,open,high,low,volume,dividend_amount,split_coefficient)}
 If \code{adjusted_close} is not in the dataset, it will be set to \code{close}}
 
-\item{assettypes}{(default NULL)  An optional data.frame with minimal columns \code{c(symbol,type,currency,name)} with
-descriptive data for the assets given in \code{indta}.  If not specified, a call to \code{av_get_pf(.,"SYMBOL_SEARCH")}
-is necessary to determine the asset type (one of \code{c("Equity","ETF","FX","Index","Crypto")}) for subsequent
-calls to \code{\link[=av_get_pf]{av_get_pf()}}}
+\item{assettypes}{(default NULL)  An optional data.frame containing descriptive data for the assets given in \code{indta}.
+If not specified, a call to \code{av_get_pf(.,"SYMBOL_SEARCH")} is necessary to determine the asset type
+(one of \code{c("Equity","ETF","FX","Index","Crypto")}) for subsequent calls to \code{\link[=av_get_pf]{av_get_pf()}}.  If specified, must contain
+the following columns\tabular{ccl}{
+   Column Name \tab Required \tab Description \cr
+   \code{symbol} \tab Y \tab Identifier to be used in all analytics, e.g. an Equity Ticker \cr
+   \code{name} \tab Y \tab A descriptive name for the series \cr
+   \code{type} \tab  \tab Type of time series, defaults to \code{"user"} \cr
+   \code{currency} \tab  \tab Currency of denomination, defaults to \code{USD} \cr
+   \code{src} \tab  \tab Source for the data, if needed \cr
+   \code{ext_ticker} \tab  \tab Alternative identifier to be used for downloading \cr
+}}
 
 \item{equitylist}{(default NULL) If specified, function will get equity prices from \code{av_get_pf}.  \code{indta} can be
 null or is otherwise ignored.}

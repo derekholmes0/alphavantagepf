@@ -1,6 +1,6 @@
 Package: alphavantagepf
 Title: 'Alphavantage Financial Data' API R Wrapper and Shiny Interface
-Version: 0.9.252
+Version: 0.9.27
 Authors@R: c(
     person("Derek", "Holmes", email = "derek@derekholmes.com", role = c("aut", "cre", "cph"))
     )
@@ -13,6 +13,7 @@ Imports:
     dplyr (>= 1.0.0),
     tidyr (>= 0.6.3),
     data.table,
+    curl (>= 8.0.0),
     httr (>= 1.2.1),
     jsonlite (>= 1.5),
     purrr (>= 1.0),
@@ -41,12 +42,12 @@ Imports:
     gt (>= 1.3.0),
     gtExtras (>= 0.6.0),
     clipr (>= 0.8.0),
+    jsonlite (>= 2.0.0),
     shinychat (>= 0.5.0),
     mcptools (>= 1.0.0),
     bslib (>= 0.12.0),
     ellmer (>= 0.5.0),
-    promises (>= 1.5.0),
-    quantmod (>= 0.4.0)
+    promises (>= 1.5.0)
 Suggests:
     testthat,
     knitr,
@@ -56,4 +57,4 @@ LazyData: true
 VignetteBuilder: knitr
 URL: https://github.com/derekholmes0/alphavantagepf, https://derekholmes0.github.io/alphavantagepf/
 BugReports: https://github.com/derekholmes0/alphavantagepf/issues
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

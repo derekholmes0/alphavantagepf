@@ -1,10 +1,11 @@
 #source("./R/utilities.R")
-tver<-"0.9.252" # Should match DESCRIPTIONS
+tver<-"0.9.27" # Should match DESCRIPTION
 
-
+# 0.9.27: av_add_FRED()
+# 0.9.26: Move all keys to the_av$userkeys
 # 0.9.252: large lists to rds
 # 0.9.251: Fix outcopy explosion
-# 0.9.25: Descriptive data
+# 0.9.25: Descriptive data av_add_descriptives()
 # 0.9.244: verbosity cleanup
 # 0.9.243: Drawdowns
 # 0.9.2422: Trying to figure out timestamp as double, add decscription download
@@ -16,9 +17,6 @@ tver<-"0.9.252" # Should match DESCRIPTIONS
 # 0.9.21:  Add user function dir to AVOPTS
 
 # todo:
-# HIVG
-# -- Write up functions
-# -- Implement
 # ellmer stuff
 
 # 04: Start of ellmer
@@ -147,12 +145,9 @@ av_make_ui <- function() {
               tabPanel("AVOPTS",value="avopts",
                   column(width=2,
                     actionButton("SetOpts","Set Opts",width='50%',class = "btn btn-primary"),
-                    span(passwordInput(inputId="avapikey", label="av api key", value=the_av$avapikey),style=avsd$labelcss),
-                    span(textInput(inputId="avapientitlement", label="av entitlement", value=the_av$avapientitlement),style=avsd$labelcss),
                     span(textInput(inputId="requestpace", label="Max Request Pace", value=the_av$max_requests_per_min),style=avsd$labelcss),
                     span(textInput(inputId="cachedir", label="Cache Data Directory", value=the_av$cachedir),style=avsd$labelcss),
                     span(textInput(inputId="userfuncdir", label="User Functions Directory", value=the_av$userfuncdir),style=avsd$labelcss),
-                    #span(textInput(inputId="extracalc_file", label="extracalc csv", value=the_av$extracalc_file),style=avsd$labelcss), ## <<--- TODO
                     span(textInput(inputId="dbgstr", label="Debug Options", value=the_av$dbgstr),style=avsd$labelcss),
                     span(textInput(inputId="ts_colorset", label="fgts colorset", value=the_av$ts_colorset),style=avsd$labelcss),
                     span(textInput(inputId="av_dump_dir", label="AV dump Directory", value=the_av$av_dump_dir),style=avsd$labelcss),
@@ -161,7 +156,7 @@ av_make_ui <- function() {
                     selectInput(inputId="capture_av_update",label="Update or Cumulative",c("update","cum"),
                                 selected=s(the_av$capture_av_update), multiple=FALSE),
                     selectInput(inputId="capture_av_save",label="Data Saving Options",c("none","CleanOnStart","SaveEveryAVCall","SaveNowOnOptUpdate"),
-                                selected=the_av$capture_av_save, multiple=TRUE),
+                                selected=the_av$capture_av_save, multiple=TRUE)
                   ),
                   column(width=2,
                     numericInput(inputId="maxage_earn_days", label="Max Earnings Age (Days)", value=the_av$maxage_earn_days,min=0),
@@ -170,10 +165,11 @@ av_make_ui <- function() {
                     selectInput(inputId="sigpct","Regr Significance", c("0.05","0.025","0.1"),selected=c("0.025"),multiple=FALSE),
                     checkboxGroupInput(inputId="logopts",label="Options",choices=s(avsd$defaults[var=="avsh_logopts",]$value_str),
                                             selected=s(the_av$logopts)),
-                    selectInput(inputId="llm_model",label="LLM Model", s(avsd$defaults[var=="llm_model_list",]$value_str),
-                                    selected=s(avsd$defaults[var=="llm_model_list",]$value_str)[[1]], multiple=FALSE),
                     textInput(inputId="llm_mcp_config", label="MCP Config file", value=the_av$llm_mcp_config)
                   ),
+                  column(width=2,textAreaInput("userkeys","User Keys: hidepw OFF to chg",width="200px",height="700px",
+                                               autoresize=FALSE,
+                                               value= conv_textstr_dt(indt=the_av$userkeys, hidevals=("hidepw" %in% s(the_av$logopts))))),
                   column(width=5,gt_output(outputId = "dumpthe"))
                   ),
               tabPanel("LLM",value="llm",
@@ -199,7 +195,6 @@ av_make_ui <- function() {
 #' @importFrom stats quantile formula
 #' @importFrom shinychat chat_append
 #' @import promises
-
 av_make_server <- function() {
   wh=ts_rebase=ts_events=ts_volparams=imp=x_close=y_close=ui_out=outname=displayed=inclass=displayheight=todoargs=var=NULL
   out <- list()
@@ -256,13 +251,26 @@ av_make_server <- function() {
       }
     })
 
+
     observeEvent(input$SetOpts, {
       old=toget=NULL
       oldcache <- the_av$cachedir
       rv <- isolate(reactiveValuesToList(input))
       th1<- dump_state()
-      avpf_api_key(rv$avapikey,rv$avapientitlement)
+      if(!("hidepw" %in% s(the_av$logopts))) {
+        message_if_red(TRUE,"--------------------------------------------------- Setting userkeys and AV API Keys.... ")
+        av_set_defaults("userkeys", conv_textstr_dt(instr=rv$userkeys))
+        av_key <- dump_userkeys("av_key")
+        av_ent <- dump_userkeys("av_entitlement")
+        avpf_api_key(av_key, av_ent)
+        writeLines(gsub("MY_API_KEY",av_key,avsd$av_mcp_base_json), paste0(the_av$defaultcachedir,"/config.json"))
+      }
+      else {
+        message_if_red(TRUE,"------------------------------------- Not saving changes to Keys, hidepw selected.... ")
+        quick_message("Not saving userkeys if *hidepw* selected..")
+      }
       av_set_defaults("logopts",paste0(rv$logopts,collapse=";"))
+      updateTextAreaInput(session,"userkeys",value=conv_textstr_dt(indt=the_av$userkeys,hidevals=("hidepw" %in% s(the_av$logopts))))
       av_set_default_set("setopts",rv)
       newcache<-av_validate_directory(rv$cachedir,"cachedir")
       if( nchar(newcache<-av_validate_directory(rv$cachedir,"cachedir"))>0 ) {
@@ -286,13 +294,11 @@ av_make_server <- function() {
       av_runShiny_addFunctions(the_av$userfuncdir)
 
       # Set up mcp json file
-      writeLines(gsub("MY_API_KEY",rv$avapikey,avsd$av_mcp_base_json), paste0(the_av$defaultcachedir,"/config.json"))
       save_avs_state("all",msg="sEToPTS")
       thnew <- dump_state()
       th1 <- th1[,.(nm,old=toget)][thnew,on=.(nm)][,format:=fifelse(old==toget,"","yellow")][]
       th1 <- th1[,.SD,.SDcols=s("nm;classtype;toget;format")]
       quick_message("No data in inventory; load or ask for some via PriceTS", eval=(nrow(th1)<=0))
-      th1 <- th1[nm=="avapikey",toget:="<< redacted >>"]
       output$dumpthe <- render_gt(th1 |> gt() |> gt.basetheme(interactive="filter") |> decorate_table())
     })
 
@@ -338,7 +344,7 @@ av_make_server <- function() {
         the_av$cmdhist <- rbindlist(list(the_av$cmdhist,data.table(cmd=rv$istr1,ts=Sys.time())), fill=TRUE,use.names=TRUE)
       }
       thisenv <- environment()
-      if( quick_message("SET Alphavantage API key",eval=the_av$avapikey=="NOT_SET") |
+      if( quick_message("SET Alphavantage API key",eval=dump_userkeys("av_key")=="notset") |
           quick_message("Enter a valid command", eval=nchar(rv$istr1)<=0) ) {
         return()
       }

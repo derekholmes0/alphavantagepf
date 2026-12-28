@@ -6,6 +6,7 @@
 \alias{dump_inv}
 \alias{dump_assetgroups}
 \alias{dump_av_funcs}
+\alias{dump_userkeys}
 \alias{dump_captured}
 \title{av_state_interface}
 \usage{
@@ -17,6 +18,8 @@ dump_assetgroups()
 
 dump_av_funcs()
 
+dump_userkeys(inkey = NULL)
+
 dump_captured(todo = "byfunction")
 }
 \arguments{
@@ -25,6 +28,8 @@ dump_captured(todo = "byfunction")
 \item{trunc_length}{: (default: 35)  Maximumlength of character values returned.}
 
 \item{invgrep}{: A regular expression string}
+
+\item{inkey}{: If specified, key value for \code{inkey} as string.}
 
 \item{todo}{: One of c("byfunction","pxhist",any av function name)}
 }
@@ -37,6 +42,7 @@ retrieves internal data state of \code{\link[=av_runShiny]{av_runShiny()}}
 \code{dump_inv(invgrep="*")}
 \code{dump_assetgroups()}
 \code{dump_captured(todo="byfunction")}
+\code{dump_userkeys(inkey=NULL)}
 \code{av_shiny_px()}
 }
 \details{

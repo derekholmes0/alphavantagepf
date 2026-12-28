@@ -66,21 +66,23 @@
 #'
 #' @export
 av_runShiny <- function() {
+  valname=NULL
   if(file.exists(the_av$constants_fn)) {
     restore_avs_state(msg="Startup")
     the_av$outcopy<-list()
     the_av$avsh_funcs <- DTUpsert(the_av$avsh_funcs,avsd$def_avsh_funcs,keys=c("runcode"),fill=TRUE) # WHile under development
-    options(av_api_key = the_av$avapikey)
-    options(av_api_entitlement = the_av$avapientitlement)
+    options(av_api_key = dump_userkeys("av_key"))
+    options(av_api_entitlement = dump_userkeys("av_entitlement"))
   }
   else {
     av_reset_defaults(fileopts=FALSE) # Only use true if reinstalling entire package
-    the_av$avapikey <- options()$av_api_key %||%  the_av$avapikey
-    the_av$avapientitlement <- options()$av_api_entitlement %||%  the_av$avapientitlement
+    the_av$userkeys[valname=="av_key",]$value <- options()$av_api_key
+    the_av$userkeys[valname=="av_entitlement",]$value <- options()$av_api_entitlement
     the_av$avsh_funcs <- copy(avsd$def_avsh_funcs)
     save_avs_state("all",msg="I N I T")
   }
   invisible(as_raw_html(gt(data.frame(x = 1)), inline_css = FALSE))
+  busyIndicatorOptions(spinner_type="pulse2",pulse_height="5px")
   the_av$do_on_start <- TRUE
   the_av$inv_fn_ts <- fifelse(file.exists(the_av$fn_list[["nonfst"]]), as.POSIXct( file.info(the_av$fn_list[["nonfst"]])$mtime), Sys.time())
   av_runShiny_addFunctions(the_av$userfuncdir)

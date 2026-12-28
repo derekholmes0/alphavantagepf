@@ -19,7 +19,6 @@ Creates a data.table with API signatures and default values for Alphavantage API
 \dontrun{
 av_make_funcmap()
 }
-
 }
 \seealso{
 \code{\link[=av_get_pf]{av_get_pf()}}

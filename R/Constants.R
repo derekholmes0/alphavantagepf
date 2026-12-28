@@ -2,10 +2,9 @@
 #'
 #' @name av_reset_defaults
 #' @param fileopts (default: FALSE)  If TRUE, then remove all files and subdirectories
-#' @param keep_apikeys (default: TRUE) Keep whatever API keys are stored
 #' @param resetgrep (default "*") Only reset grepped default variables
 #' @returns No return
-#' @details Resets [av_runShiny()] defaults to original (newly installed) state
+#' @details Resets [av_runShiny()] defaults to original (newly installed) state.  API keys are preserved
 #' @seealso [av_runShiny()]
 #' @examples
 #' \dontrun{
@@ -13,18 +12,13 @@
 #' }
 #'
 #' @export
-av_reset_defaults <- function(fileopts=FALSE,keep_apikeys=TRUE,resetgrep="*") {
+av_reset_defaults <- function(fileopts=FALSE,resetgrep="*") {
   var=vartype=NULL
   defaultdf <-avsd$defaults[grepl(resetgrep,var)]
-  if(keep_apikeys) {
-    # also keep cachedirs
-    defaultdf <- defaultdf[!data.table(var=s("avapikey;avapientitlement")),on=.(var)]
-  } else {
-    the_av$cachedir <- the_av$defaultcachedir
-    if(!dir.exists(the_av$defaultcachedir)) {
-      newd <- dir.create(the_av$defaultcachedir)
-      message("Creating ",the_av$constants_fn)
-    }
+  the_av$cachedir <- the_av$defaultcachedir
+  if(!dir.exists(the_av$defaultcachedir)) {
+    newd <- dir.create(the_av$defaultcachedir)
+    message("Creating ",the_av$constants_fn)
   }
 # Made _fn entries
   for(i in seq(1,nrow(defaultdf))) {
@@ -38,6 +32,11 @@ av_reset_defaults <- function(fileopts=FALSE,keep_apikeys=TRUE,resetgrep="*") {
   if(!("assetgroups" %in% names(the_av)) ) {
     the_av$assetgroups <- data.table(listnm=c(rep("defaultIdx",3)),ticker=c("SPY","QQQ","DIA"), weight=c(0.34,0.33,0.33))
   }
+  if(!("userkeys" %in% names(the_av)) ) {
+    u1<-s(avsd$defaults[var=="userkeys_vals",]$value_str)
+    the_av$userkeys <-  data.table(valname=sapply(u1,\(x) s(x,sep=",")[[1]]), value=sapply(u1,\(x) s(x,sep=",")[[2]]))
+  }
+
   if(!("avsh_funcs" %in% names(the_av)) ) {
     the_av$avsh_funcs <- copy(avsd$def_avsh_funcs)
   }
@@ -49,7 +48,7 @@ av_reset_defaults <- function(fileopts=FALSE,keep_apikeys=TRUE,resetgrep="*") {
 
   # Cached datasets: FST, no matter what
   av_set_caching_directories()
-  save_avs_state("the")
+  save_avs_state("the,nonpx")
   # Move files if you need
   if(fileopts==TRUE) {
     file.remove(the_av$constants_fn)
