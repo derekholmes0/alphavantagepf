@@ -254,12 +254,8 @@ av_load_shinydata <- function(item=NULL,addfuncs=TRUE) {
     the_av$outcopy<-list()
     options(av_api_key = dump_userkeys("av_key"))
     options(av_api_entitlement = dump_userkeys("av_entitlement"))
-<<<<<<< HEAD
     update_tickerlists( is.null(the_av$tickerlist) || nrow(the_av$tickerlist)<=0 ||
-                          (max(the_av$tickerlist$list_ts,na.rm=TRUE)<=Sys.Date()-4) )
-=======
-    update_tickerlists( is.null(the_av$tickerlist) || nrow(the_av$tickerlist)<=0 || (max(the_av$tickerlist$list_ts)<=Sys.Date()-4) )
->>>>>>> 873ea9fafcd9645a0d6b26d799212750bcdee773
+                          max(the_av$tickerlist$list_ts,na.rm=TRUE)<=(Sys.Date()-4) )
     message_if(verbosity("all|state"),"Loading avShiny Internal data.  Use dump_state() to see what's available")
     if(addfuncs==TRUE) {
       oo <- av_runShiny_addFunctions(the_av$userfuncdir)

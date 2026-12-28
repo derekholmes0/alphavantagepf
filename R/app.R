@@ -1,5 +1,5 @@
 #source("./R/utilities.R")
-tver<-"0.9.27" # Should match DESCRIPTION
+tver<-"0.9.2701" # Should match DESCRIPTION
 
 # 0.9.27: av_add_FRED()
 # 0.9.26: Move all keys to the_av$userkeys
