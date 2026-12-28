@@ -4,11 +4,13 @@ dump_state(typegrep=&quot;*&quot;)
 dump_inv(invgrep=&quot;*&quot;)
 dump_assetgroups()
 dump_captured(todo=&quot;byfunction&quot;)
+dump_userkeys(inkey=NULL)
 av_shiny_px()"><meta property="og:description" content="retrieves internal data state of av_runShiny()
 dump_state(typegrep=&quot;*&quot;)
 dump_inv(invgrep=&quot;*&quot;)
 dump_assetgroups()
 dump_captured(todo=&quot;byfunction&quot;)
+dump_userkeys(inkey=NULL)
 av_shiny_px()"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -17,7 +19,7 @@ av_shiny_px()"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.252</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +61,7 @@ av_shiny_px()"></head><body>
 <code>dump_inv(invgrep="*")</code>
 <code>dump_assetgroups()</code>
 <code>dump_captured(todo="byfunction")</code>
+<code>dump_userkeys(inkey=NULL)</code>
 <code>av_shiny_px()</code></p>
     </div>
 
@@ -71,6 +74,8 @@ av_shiny_px()"></head><body>
 <span><span class="fu">dump_assetgroups</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">dump_av_funcs</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">dump_userkeys</span><span class="op">(</span>inkey <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">dump_captured</span><span class="op">(</span>todo <span class="op">=</span> <span class="st">"byfunction"</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -89,6 +94,10 @@ av_shiny_px()"></head><body>
 
 <dt id="arg-invgrep">invgrep<a class="anchor" aria-label="anchor" href="#arg-invgrep"></a></dt>
 <dd><p>: A regular expression string</p></dd>
+
+
+<dt id="arg-inkey">inkey<a class="anchor" aria-label="anchor" href="#arg-inkey"></a></dt>
+<dd><p>: If specified, key value for <code>inkey</code> as string.</p></dd>
 
 
 <dt id="arg-todo">todo<a class="anchor" aria-label="anchor" href="#arg-todo"></a></dt>

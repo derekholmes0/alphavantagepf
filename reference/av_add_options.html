@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.252</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +107,7 @@
 <p><strong>This function can take a long time to run</strong>.  Full option quotes are stored by symbol in arrow/parquet format by symbol
 day, and contract.</p><ul><li><p>Unless <code>replace_data==TRUE</code>, only dates and symbols that need to be downloaded will.</p></li>
 <li><p>Except the <code>OS S</code> function, all analytics run in the app require options data to be downloaded using this function.</p></li>
-<li><p>SOFR rates are downloaded using quantmod to FRED for risk free rates.</p></li>
+<li><p>SOFR rates are downloaded directly from FRED using <code><a href="av_add_FRED.html">av_add_FRED()</a></code>.  Make sure a FRED key is set in <code>AVOPTS</code> tab</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

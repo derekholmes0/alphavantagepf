@@ -5,7 +5,7 @@ Extract data from Alpha Vantage retuned data
 ## Usage
 
 ``` r
-av_reset_defaults(fileopts = FALSE, keep_apikeys = TRUE, resetgrep = "*")
+av_reset_defaults(fileopts = FALSE, resetgrep = "*")
 ```
 
 ## Arguments
@@ -13,10 +13,6 @@ av_reset_defaults(fileopts = FALSE, keep_apikeys = TRUE, resetgrep = "*")
 - fileopts:
 
   (default: FALSE) If TRUE, then remove all files and subdirectories
-
-- keep_apikeys:
-
-  (default: TRUE) Keep whatever API keys are stored
 
 - resetgrep:
 
@@ -30,7 +26,7 @@ No return
 
 Resets
 [`av_runShiny()`](https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny.md)
-defaults to original (newly installed) state
+defaults to original (newly installed) state. API keys are preserved
 
 ## See also
 

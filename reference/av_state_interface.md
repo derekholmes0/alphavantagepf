@@ -3,7 +3,8 @@
 retrieves internal data state of
 [`av_runShiny()`](https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny.md)
 `dump_state(typegrep="*")` `dump_inv(invgrep="*")` `dump_assetgroups()`
-`dump_captured(todo="byfunction")` `av_shiny_px()`
+`dump_captured(todo="byfunction")` `dump_userkeys(inkey=NULL)`
+`av_shiny_px()`
 
 ## Usage
 
@@ -15,6 +16,8 @@ dump_inv(invgrep = "*")
 dump_assetgroups()
 
 dump_av_funcs()
+
+dump_userkeys(inkey = NULL)
 
 dump_captured(todo = "byfunction")
 ```
@@ -32,6 +35,10 @@ dump_captured(todo = "byfunction")
 - invgrep:
 
   : A regular expression string
+
+- inkey:
+
+  : If specified, key value for `inkey` as string.
 
 - todo:
 

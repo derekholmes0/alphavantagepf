@@ -1,6 +1,6 @@
 # Changelog
 
-## alphavantagepf 0.9.25
+## alphavantagepf 0.9.27
 
 ### Code
 
@@ -8,19 +8,28 @@
   function can provide multiple commands.
 - Options page has setting for user functions directory
   - [`av_load_shinydata()`](https://derekholmes0.github.io/alphavantagepf/reference/av_load_shinydata.md)
-    now adds all user functions in a given directory, as ling as they
+    now adds all user functions in a given directory, as long as they
     have signatures.
 - Space for two `gt()` tables after dygraphs and plots added to main
   page.
 
+### Shiny Interface
+
+- Can save API keys for multiple data sources. Interface to manage these
+  no longer line-item text boxes, but a text input area. See updated
+  README and vignettes.
+
 ### Data Management
 
+- Download/maintenance of Descriptive data using
+  [`av_add_descriptives()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_descriptives.md)
+- Download/maintenance of FRED economic and rate data using
+  [`av_add_FRED()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.md)
 - Option database maintenance using Arrow via function
   [`av_add_options()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_options.md)
   - Lazy loading of implied volatility data
   - SSVI Implied volatility surface calculations. See
     [vignette](file:///C:/Users/DFH/alphavantagepf/docs/articles/ShinyApp_3A_Options_Data.md)
-- Download/maintenance of Descriptive data
 
 ### Internal Functions
 

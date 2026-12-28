@@ -90,7 +90,9 @@ stored by symbol in arrow/parquet format by symbol day, and contract.
 - Except the `OS S` function, all analytics run in the app require
   options data to be downloaded using this function.
 
-- SOFR rates are downloaded using quantmod to FRED for risk free rates.
+- SOFR rates are downloaded directly from FRED using
+  [`av_add_FRED()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.md).
+  Make sure a FRED key is set in `AVOPTS` tab
 
 ## See also
 

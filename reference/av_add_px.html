@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.252</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.27</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,10 +63,10 @@ If <code>adjusted_close</code> is not in the dataset, it will be set to <code>cl
 
 
 <dt id="arg-assettypes">assettypes<a class="anchor" aria-label="anchor" href="#arg-assettypes"></a></dt>
-<dd><p>(default NULL)  An optional data.frame with minimal columns <code>c(symbol,type,currency,name)</code> with
-descriptive data for the assets given in <code>indta</code>.  If not specified, a call to <code>av_get_pf(.,"SYMBOL_SEARCH")</code>
-is necessary to determine the asset type (one of <code>c("Equity","ETF","FX","Index","Crypto")</code>) for subsequent
-calls to <code><a href="av_get_pf.html">av_get_pf()</a></code></p></dd>
+<dd><p>(default NULL)  An optional data.frame containing descriptive data for the assets given in <code>indta</code>.
+If not specified, a call to <code>av_get_pf(.,"SYMBOL_SEARCH")</code> is necessary to determine the asset type
+(one of <code>c("Equity","ETF","FX","Index","Crypto")</code>) for subsequent calls to <code><a href="av_get_pf.html">av_get_pf()</a></code>.  If specified, must contain
+the following columns</p><table class="table table"><tr><td>Column Name</td><td>Required</td><td>Description</td></tr><tr><td><code>symbol</code></td><td>Y</td><td>Identifier to be used in all analytics, e.g. an Equity Ticker</td></tr><tr><td><code>name</code></td><td>Y</td><td>A descriptive name for the series</td></tr><tr><td><code>type</code></td><td></td><td>Type of time series, defaults to <code>"user"</code></td></tr><tr><td><code>currency</code></td><td></td><td>Currency of denomination, defaults to <code>USD</code></td></tr><tr><td><code>src</code></td><td></td><td>Source for the data, if needed</td></tr><tr><td><code>ext_ticker</code></td><td></td><td>Alternative identifier to be used for downloading</td></tr></table></dd>
 
 
 <dt id="arg-equitylist">equitylist<a class="anchor" aria-label="anchor" href="#arg-equitylist"></a></dt>
@@ -106,7 +106,7 @@ null or is otherwise ignored.</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># To data from other sources</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="va"><a href="https://www.quantmod.com/" class="external-link">quantmod</a></span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ffdta</span> <span class="op">&lt;-</span> <span class="fu">as.data.table</span><span class="op">(</span><span class="fu">quantmod</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/quantmod/man/getSymbols.html" class="external-link">getSymbols</a></span><span class="op">(</span><span class="st">"FEDFUNDS"</span>,src<span class="op">=</span><span class="st">"FRED"</span>,auto.assign<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ffdta</span> <span class="op">&lt;-</span> <span class="fu">as.data.table</span><span class="op">(</span><span class="fu">quantmod</span><span class="fu">::</span><span class="fu">getSymbols</span><span class="op">(</span><span class="st">"FEDFUNDS"</span>,src<span class="op">=</span><span class="st">"FRED"</span>,auto.assign<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ffdta</span> <span class="op">&lt;-</span> <span class="va">ffdta</span><span class="op">[</span>,<span class="fu">.</span><span class="op">(</span>DT_ENTRY<span class="op">=</span><span class="va">index</span>,close<span class="op">=</span><span class="va">FEDFUNDS</span>,adjusted_close<span class="op">=</span><span class="va">FEDFUNDS</span>,symbol<span class="op">=</span><span class="st">"FEDFUNDS"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">av_add_px</span><span class="op">(</span><span class="va">ffdta</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>

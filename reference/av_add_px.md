@@ -21,13 +21,23 @@ av_add_px(indta = NULL, assettypes = NULL, equitylist = NULL, dtstr = "-30y::")
 
 - assettypes:
 
-  (default NULL) An optional data.frame with minimal columns
-  `c(symbol,type,currency,name)` with descriptive data for the assets
-  given in `indta`. If not specified, a call to
+  (default NULL) An optional data.frame containing descriptive data for
+  the assets given in `indta`. If not specified, a call to
   `av_get_pf(.,"SYMBOL_SEARCH")` is necessary to determine the asset
   type (one of `c("Equity","ETF","FX","Index","Crypto")`) for subsequent
   calls to
-  [`av_get_pf()`](https://derekholmes0.github.io/alphavantagepf/reference/av_get_pf.md)
+  [`av_get_pf()`](https://derekholmes0.github.io/alphavantagepf/reference/av_get_pf.md).
+  If specified, must contain the following columns
+
+  |  |  |  |
+  |----|----|----|
+  | Column Name | Required | Description |
+  | `symbol` | Y | Identifier to be used in all analytics, e.g. an Equity Ticker |
+  | `name` | Y | A descriptive name for the series |
+  | `type` |  | Type of time series, defaults to `"user"` |
+  | `currency` |  | Currency of denomination, defaults to `USD` |
+  | `src` |  | Source for the data, if needed |
+  | `ext_ticker` |  | Alternative identifier to be used for downloading |
 
 - equitylist:
 

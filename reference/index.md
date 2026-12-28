@@ -14,6 +14,8 @@
   : Invnetory of Options Data
 - [`av_OLAST()`](https://derekholmes0.github.io/alphavantagepf/reference/av_OLAST.md)
   : Summary of most recent term structure
+- [`av_add_FRED()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.md)
+  : Add data directly from FRED
 - [`av_add_analytic()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_analytic.md)
   : av_add_analytic
 - [`av_add_assetgroups()`](https://derekholmes0.github.io/alphavantagepf/reference/av_add_assetgroups.md)
@@ -56,6 +58,7 @@
   [`dump_inv()`](https://derekholmes0.github.io/alphavantagepf/reference/av_state_interface.md)
   [`dump_assetgroups()`](https://derekholmes0.github.io/alphavantagepf/reference/av_state_interface.md)
   [`dump_av_funcs()`](https://derekholmes0.github.io/alphavantagepf/reference/av_state_interface.md)
+  [`dump_userkeys()`](https://derekholmes0.github.io/alphavantagepf/reference/av_state_interface.md)
   [`dump_captured()`](https://derekholmes0.github.io/alphavantagepf/reference/av_state_interface.md)
   : av_state_interface
 - [`avpf_api_key()`](https://derekholmes0.github.io/alphavantagepf/reference/avpf_api_key.md)
