@@ -20,7 +20,7 @@ Sets of securities can be easily added and managed.
 }
 \details{
 Invocation starts Shiny application.  See vignettes for full details.
-\strong{On first use}, In the \code{AVOPTS} tab, fill in the following fields, and  hit the "Set Opts" button.
+\strong{On first use}, In the \if{html}{\out{<span style="border: 1px solid #000000; padding: 2px 6px;">}}AVOPTS\if{html}{\out{</span>}} tab, fill in the following fields, and  hit the "Set Opts" button.
 \itemize{
 \item \strong{AV API Key}: API key obtained from  \href{https://www.alphavantage.co/documentation/}{Alpha Vantage}
 \item \strong{Entitlement} Entitlement status (either \code{delayed} or \code{realtime})

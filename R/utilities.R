@@ -163,12 +163,16 @@ print_time <- function(timelist,startnm,endnm,msg="") {
 #' @noRd
 conv_textstr_dt <- function(instr=NULL,indt=NULL, hidevals=FALSE) {
   valname=NULL
+  if(hidevals==TRUE) {
+    return("Set hidepw to OFF to Edit")
+  }
   if(is.character(instr) && nchar(instr)>0) {
     s_instr <- s(instr,sep="\n")
     return( data.table(valname=sapply(s_instr,\(x) s(x,sep=",")[[1]]), value=sapply(s_instr,\(x) s(x,sep=",")[[2]])) )
   }
   if( is.data.frame(indt) ) {
-    indtcp <- copy(indt)[,.(ostr=paste0(valname,",",fifelse(hidevals==TRUE & !(value=="notset"),"<redacted>",value)))]
+    #indtcp <- copy(indt)[,.(ostr=paste0(valname,",",fifelse(hidevals==TRUE & !(value=="notset"),"<redacted>",value)))]
+    indtcp <- copy(indt)[,.(ostr=paste0(valname,",",value))]
     return( paste0(indtcp$ostr,collapse="\n") )
   }
 }

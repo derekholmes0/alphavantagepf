@@ -1,6 +1,7 @@
 #source("./R/utilities.R")
 tver<-"0.9.2701" # Should match DESCRIPTION
 
+# 0.9.2702: Fixed restore data on every call, doc update
 # 0.9.27: av_add_FRED()
 # 0.9.26: Move all keys to the_av$userkeys
 # 0.9.252: large lists to rds
@@ -29,6 +30,7 @@ tver<-"0.9.2701" # Should match DESCRIPTION
 #' @import gtExtras
 #' @import data.table
 #' @importFrom dygraphs dygraphOutput renderDygraph
+#' @importFrom htmltools tagAppendAttributes
 #' @import shiny
 #' @import shinyFeedback
 #' @import shinychat
@@ -167,9 +169,10 @@ av_make_ui <- function() {
                                             selected=s(the_av$logopts)),
                     textInput(inputId="llm_mcp_config", label="MCP Config file", value=the_av$llm_mcp_config)
                   ),
-                  column(width=2,textAreaInput("userkeys","User Keys: hidepw OFF to chg",width="200px",height="700px",
-                                               autoresize=FALSE,
-                                               value= conv_textstr_dt(indt=the_av$userkeys, hidevals=("hidepw" %in% s(the_av$logopts))))),
+                  column(width=2,textAreaInput("userkeys", label="User Keys", autoresize=FALSE, ,width="200px",height="700px",
+                                               value= conv_textstr_dt(indt=the_av$userkeys, hidevals=("hidepw" %in% s(the_av$logopts)))) |>
+                           htmltools::tagAppendAttributes(spellcheck = "false",autocorrect="off",autocapitalize="off",.cssSelector = "textarea")
+                         ),
                   column(width=5,gt_output(outputId = "dumpthe"))
                   ),
               tabPanel("LLM",value="llm",
@@ -202,7 +205,7 @@ av_make_server <- function() {
     inlist=list_ts=vartype=todofunc=todo=assetline=NULL
     curr_assetgroups <- sort(unique(the_av$assetgroups$listnm))
     # On Startup download current index list if not there
-    update_tickerlists( is.null(the_av$tickerlist) || nrow(the_av$tickerlist)<=0 || (max(the_av$tickerlist$list_ts)<=Sys.Date()-4) )
+    update_tickerlists( is.null(the_av$tickerlist) || nrow(the_av$tickerlist)<=0 || (max(the_av$tickerlist$list_ts,na.rm=T)<=Sys.Date()-4) )
     # Check in with the API and other packages
     FinanceGraphs::fg_sync_group("avshiny")
     avpf_set_request_pace(the_av$max_requests_per_min)
@@ -354,11 +357,9 @@ av_make_server <- function() {
       out <- list()
       outcopy <- the_av$outcopy %||% list()
       # reload data if necessary
-      #message("  reload check: newts= ",newts," oldts: ",the_av$inv_fn_ts)
       if(newts>the_av$inv_fn_ts) {
         message_if_red(verbosity("all|state"),"RELOADING DATA updated outside the app at ",newts)
         restore_avs_state(msg="reload")
-        the_av$inv_fn_ts<-newts
       }
       # ----------------
       # New variables created and added to rv:  todo todofunc todoargs assetline

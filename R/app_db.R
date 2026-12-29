@@ -92,12 +92,12 @@ manage_epx <- function(inticker, dtstr,
   if(nrow(the_av$tickerlist)<=0) { update_tickerlists() }
   # Get data
   # rtnpx returns list (messge,dta_downloaded).  manage_px also saves to disk if needed
-  rtnpx   <- manage_px(inticker,dtstr,substitute_data=substitute_data,substitute_symset=substitute_symset,addlive=addlive,force=force,delay=delay)
+  rtnpx   <- manage_px(inticker,dtstr,substitute_data=substitute_data,substitute_symset=substitute_symset,addlive=addlive,force=force)
   if(is.character(rtnpx) | is.null(rtnpx)) {
     quick_message("Cannot find Data for ",inticker)
     return()
   }
-  rtnearn <- manage_earn(rtnpx,substitute_earn=substitute_earn,substitute_earnest=substitute_earnest,delay=delay)
+  rtnearn <- manage_earn(rtnpx,substitute_earn=substitute_earn,substitute_earnest=substitute_earnest)
 }
 
 # ================================================================================================================
@@ -229,7 +229,7 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
         symset <- copy(substitute_symset)
       }
       else {
-        symset <- form_symset(tickers,force=force,delay=delay)
+        symset <- form_symset(tickers,force=force)
       }
       symset = symset[data.table(symbol=unique(dta$symbol)), on=.(symbol)] # If subst is a superset
       symset[,let(loadts=Sys.time())]
@@ -275,7 +275,6 @@ manage_px <- function(inticker, dtstr, substitute_data=NULL, substitute_symset=N
     dta <- DTUpsert(dta,livedta,c("symbol","timestamp"),fill=TRUE)
   }
   if(nrow(dta)>0) {
-    message_if_green(verbosity("all|px")," >> av_one_px(",inticker," @ ",Sys.time(),"): Last:",paste(dta[timestamp==max(timestamp),][,.(close,volume)],collapse=","))
     the_av$pxd <- DTUpsert(the_av$pxd,dta,c("symbol","timestamp"),fill=TRUE)
     if(nrow(the_av$pxinv)>0) {
       the_av$pxinv[dta[,.(enddt=max(timestamp)),by=.(symbol)],end_dt:=i.enddt,on=.(symbol)]
@@ -336,13 +335,13 @@ manage_earn <- function(tickerdt, substitute_earn=NULL, substitute_earnest=NULL,
       if(called_from_console=="av_add_earn") {
         show_progress <- !shiny::isRunning()
         message_if_red(TRUE,"manage_earn: Progress bars are turned ",fifelse(show_progress,"on","off")," when shiny app is runnning")
-        earn_past <-purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS",delay=delay) |> av_extract_df("quarterlyEarnings"),.progress=show_progress)
-        earn_fwd <- purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS_ESTIMATES",delay=delay) |> av_extract_df("estimates"), .progress=show_progress)
+        earn_past <-purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS") |> av_extract_df("quarterlyEarnings"),.progress=show_progress)
+        earn_fwd <- purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS_ESTIMATES") |> av_extract_df("estimates"), .progress=show_progress)
       }
       else {
         message("Not Called from Console, no progress")
-        earn_past <-purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS",delay=delay) |> av_extract_df("quarterlyEarnings"))
-        earn_fwd <- purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS_ESTIMATES",delay=delay) |> av_extract_df("estimates"))
+        earn_past <-purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS") |> av_extract_df("quarterlyEarnings"))
+        earn_fwd <- purrr::map(earntickers$symbol, \(x) av_get_pf(x,"EARNINGS_ESTIMATES") |> av_extract_df("estimates"))
       }
       earn_past <- rbindlist(earn_past,fill=TRUE)
       earn_fwd <- rbindlist(earn_fwd,fill=TRUE)
@@ -426,7 +425,7 @@ restore_avs_state <- function(todo="all",skip=FALSE,msg="",lazyloadnames="") {
       load(avdatafn,envir=the_av)
     }
   }
-  message_if_green(verbosity("all|state"),"Restored state (",todo,") from ",the_av$cachedir, " ",msg)
+  message_if_green(verbosity("state"),"Restored state (",todo,") from ",the_av$cachedir, " ",msg)
   return(NULL)
 }
 
@@ -463,6 +462,7 @@ save_avs_state <- function(todo="all",msg="", alt_fst_set=NULL, ts_update=TRUE) 
     rtn <- lapply(list_names, \(x) { save(list=x,envir=the_av,file=the_av$fn_list[[x]])  })
     allnonfst <- setNames(lapply(nonfst_names,\(x) get(x,envir=the_av)), nonfst_names) # So we save a few extra things
     save(allnonfst,file=the_av$fn_list[["nonfst"]])
+    the_av$inv_fn_ts <- as.POSIXct( file.info(the_av$fn_list[["nonfst"]])$mtime)
     shortmsg <- paste(shortmsg,"nonfst")
   }
   if(grepl("all|the",todo)) {

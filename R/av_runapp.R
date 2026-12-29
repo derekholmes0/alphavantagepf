@@ -12,7 +12,7 @@
 #'
 #' @details
 #' Invocation starts Shiny application.  See vignettes for full details.
-#' **On first use**, In the `AVOPTS` tab, fill in the following fields, and  hit the "Set Opts" button.
+#' **On first use**, In the <span style="border: 1px solid #000000; padding: 2px 6px;">AVOPTS</span> tab, fill in the following fields, and  hit the "Set Opts" button.
 #' * **AV API Key**: API key obtained from  [Alpha Vantage](https://www.alphavantage.co/documentation/)
 #' * **Entitlement** Entitlement status (either `delayed` or `realtime`)
 #' Other options that can be set are given below.

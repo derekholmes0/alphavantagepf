@@ -128,7 +128,7 @@ av_add_earn <- function(substitute_earn=NULL,substitute_earnest=NULL,equitylist=
     return(NULL)()
   }
   rtnpx <- the_av$pxinv[data.table(symbol=symset),on=.(symbol)][,.(symbol,type)][type=="Equity",]
-  rtniv <- manage_earn(rtnpx,substitute_earn=substitute_earn,substitute_earnest=substitute_earnest,delay=delay)
+  rtniv <- manage_earn(rtnpx,substitute_earn=substitute_earn,substitute_earnest=substitute_earnest)
   the_av$pxinv <- DTUpsert(the_av$pxinv, get_inv(symset), c("symbol"),fill=TRUE)
   save_avs_state("px",msg="av_add_earn",ts_update=FALSE)
   return(rtniv)
@@ -310,9 +310,10 @@ av_add_assetgroups <- function(indta) {
 #' @description Adds FRED tickers to [av_runShiny()] internal data.
 #' @param fredsymbol A string or list of strings with FRED symbols.  If null or blank, updates all previously downloaded FRED series
 #' @param symbol An optional string or list of strings (matching the length of `fredsymbol` with symbol names to be used in AV data.  Symbols used default to FRED symbols.
+#' @param delay (default: 0) delay between each call to FRED
 #' @returns Nothing
 #' @seealso [av_runShiny()]
-#' @details Requires the user key `FRED_key `to be set in `AVOPTS` page
+#' @details Requires the user key `FRED_key `to be set in <span style="border: 1px solid #000000; padding: 2px 6px;">AVOPTS</span> page
 #' @examples
 #' \dontrun{
 #' av_add_FRED("SOFR", symbol=c("SOFRON"))
@@ -320,7 +321,7 @@ av_add_assetgroups <- function(indta) {
 #' @importFrom curl curl_fetch_memory
 #' @importFrom jsonlite fromJSON
 #' @export
-av_add_FRED <- function(fredsymbol=NULL, symbol=NULL) {
+av_add_FRED <- function(fredsymbol=NULL, symbol=NULL, delay=0) {
   src=realtime_end=NULL
   fredkey <- dump_userkeys("FRED_key")
   if(is.null(fredsymbol)) {
@@ -345,6 +346,10 @@ av_add_FRED <- function(fredsymbol=NULL, symbol=NULL) {
     }, error = function(e) { message_if_red(TRUE,"Unable to import ", insym, ": ", conditionMessage(e), call. = FALSE); return(NULL) })
     url2  <- paste0("https://api.stlouisfed.org/fred/series?series_id=",insym,"&file_type=json&api_key=",fredkey)
     thissym <- data.table(symbol=outsym,name=jsonlite::fromJSON(url2)$seriess$title,type="user",currency="USD",src="fred",ext_ticker=insym,list_ts=Sys.Date())
+    if(delay>0) {
+      Sys.sleep(delay)
+      message_if(grepl("all",verbosity) & length(ext_symlist)>20,"FRED Updating ",insym," and saving as ",outsym)
+    }
     return(list(res3,thissym))
   }
   avres_x <- Map(dwnld_one,ext_symlist,int_symlist)  # includes load Save State
@@ -352,6 +357,10 @@ av_add_FRED <- function(fredsymbol=NULL, symbol=NULL) {
   fred_sym <- rbindlist(lapply(avres_x,\(x) x[[2]]))
   av_add_px(fred_dta,assettypes=fred_sym)
 }
+
+# fredtickers <- fread("c:\\t\\fredtickers.csv")
+# av_add_FRED(fredtickers$localcode,symbol=fredtickers$SHORTID)
+
 
 # ==========================================================================================================
 # FUNCTIONS
@@ -755,9 +764,8 @@ getData.optchain_all <- function(ticker,spot=NULL,expiration=NULL,rtn="",indate=
   chaindt <- expmap[chaindt,on=.(expiration)][,let(ITM=fifelse(type=="call",strike>=mark,strike<=mark))]
 
   setTimeStamp("end")
-  message_if(verbosity("all|px|tim"),"optchain(",ticker,"/",new_indate,") returns ",length(unique(chaindt$expiration)), " expirations for ",nrow(chaindt)," options: ",print_time(timelist,"start","end"," total"),
-             print_time(timelist,"optchainstart","optchainend","API"),
-             print_time(timelist,"greeks_start","greeks_end","Greeks"))
+  message_if(verbosity("all|px|tim"),"optchain(",ticker,"/",new_indate,") returns ",length(unique(chaindt$expiration)), " expirations for ",nrow(chaindt)," options: ",
+             print_time(timelist,"optchainstart","optchainend"," total"))
   return(chaindt)
 }
 

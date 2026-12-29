@@ -4,12 +4,14 @@
 \alias{av_add_FRED}
 \title{Add data directly from FRED}
 \usage{
-av_add_FRED(fredsymbol = NULL, symbol = NULL)
+av_add_FRED(fredsymbol = NULL, symbol = NULL, delay = 0)
 }
 \arguments{
 \item{fredsymbol}{A string or list of strings with FRED symbols.  If null or blank, updates all previously downloaded FRED series}
 
 \item{symbol}{An optional string or list of strings (matching the length of \code{fredsymbol} with symbol names to be used in AV data.  Symbols used default to FRED symbols.}
+
+\item{delay}{(default: 0) delay between each call to FRED}
 }
 \value{
 Nothing
@@ -20,7 +22,7 @@ Adds FRED tickers to \code{\link[=av_runShiny]{av_runShiny()}} internal data.
 \details{
 Add FRED DATA
 
-Requires the user key \code{FRED_key }to be set in \code{AVOPTS} page
+Requires the user key \code{FRED_key }to be set in \if{html}{\out{<span style="border: 1px solid #000000; padding: 2px 6px;">}}AVOPTS\if{html}{\out{</span>}} page
 }
 \examples{
 \dontrun{

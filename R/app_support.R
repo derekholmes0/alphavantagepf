@@ -9,7 +9,7 @@
 #'
 #' @noRd
 #' @importFrom stringr str_extract
-form_symset <- function(tickers, force=FALSE, typegrep="*",delay=0) {
+form_symset <- function(tickers, force=FALSE, typegrep="*") {
   symbol=name=matchScore=list_ts=assetType=NULL
   alltickers=s(toupper(tickers))
   if(force==TRUE || nrow(the_av$pxinv)<=0) {
@@ -47,7 +47,7 @@ form_symset <- function(tickers, force=FALSE, typegrep="*",delay=0) {
   newtickers <-setdiff(newtickers,symnew_eq_inlistings$symbol)
   symnew_eq_nonus <- rbindlist(lapply(grepv("\\.([A-Z]{3})$",newtickers), \(x) {
     message_if_green(verbosity("all|px|list"), "Checking for international equities: trying av('SYMBOL_SEARCH')")
-    if(nrow(z1 <- av_get_pf("","SYMBOL_SEARCH",keywords=x,delay=delay))<=0) {
+    if(nrow(z1 <- av_get_pf("","SYMBOL_SEARCH",keywords=x))<=0) {
       message_if_red(TRUE,"Alphavantage cannot find  ",x,", so assuming to be a user series.  Please reconsider renaming")
       return(data.table(symbol=x,matchScore=0))
     }

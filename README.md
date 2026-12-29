@@ -50,9 +50,8 @@ avpf_api_key("YOUR_API_KEY","delayed")
 print(avpf_api_key())
 #> [1] "YOUR_API_KEY" "delayed"
 avpf_set_request_pace(60)
-#> [32mRestored state (all) from c:/t/avsh set_request_pace[0m
 #> [31mSetting Max requests per minute to 60 and saving to constants[0m
-#> [32mSave State (the) or ( const) from 'avpf_set_request_pace' at 28-11:52:S[0m
+#> [32mSave State (the) or ( const) from 'avpf_set_request_pace' at 29-10:51:S[0m
 #> NULL
 ```
 

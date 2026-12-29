@@ -25,29 +25,32 @@ the side of the main screen, while all other options are set in the <span style=
 Application defaults are initialized upon setup, and are saved persistently in a file ()`avpf_constants.RD`) within a
 cache directory chosen by `tools::R_user_dir("alphavantagepf", which = "cache")`.   Data itself is stored in the same directory
 unless a **Cache data directory** is set up.  The options can be categorized within three groups: required API options, data management options,
-and others.
+and others.  The most critical to get up and running are in groups **A** and **B** below.
 
 ::: {style="display: flex;"}
 
-![Options](img/av_opts_detail.jpg){width=80%}
+![Options](img/av_opts_detail.jpg){width=100%}
 
 |Category|Description|
 |:----------:|:------------------------|
-|<span style="color:red">A:</span> Keys and Data|API keys and path to saved data<br>API connection is minimal requirement|
-|<span style="color:red">B:</span> Data Update Frequency|How often to update prices/earnings|
-|<span style="color:red">C:</span> AV Capture|Capture individual calls to API|
-|<span style="color:red">D:</span> Options|Other binary options to control app behavior|
+|<span style="color:red">A:</span> User Keys|API keys: Minimal requirement|
+|<span style="color:red">B:</span> Locations|Data and Code Locations|
+|<span style="color:red">C:</span> Options|Binary options to control app behavior|
+|<span style="color:red">D:</span> AV Capture|Capture individual calls to API|
+|<span style="color:red">E:</span> Data Update Frequency|How often to update prices/earnings|
 
 :::
 
-## Required API Options
+## Critical API Options
 
 This app is centered around the Alphavantage API, and requires a valid API key and entitlement status to function. 
 
-|Field|Description |
-|:-----------:|:------------------|
-|av api key|API key obtained form Alphavantage.|
-|av entitlement|Entitlement status, either `delayed` or `realtime`|
+|Required?|Field|Description |
+|:--:|:-----------:|:------------------|
+|Y|av_key|API key obtained form Alphavantage.|
+|Y|av_entitlement|Entitlement status, either `delayed` or `realtime`|
+|N|Max Request Pace|Request pacing dependent on your pricing tier.|
+|N|FRED_key|US FRED data key, needed for option calcs|
 
 ## Data Management Options
 
@@ -55,12 +58,12 @@ Data is stored in one or two directories, depending on whether a **Dump director
 
 * Price series and user time series are kept in a **cache directory** which defaults to the temporary directory created for the package, but can be set as above to a more user friendly location (e.g. `c:/t/avsh` as above).  Earnings data is stored in the same directory.
 
-* **Update Frequencies** are set in set in the <span style="color:red">(B) Update frequencies</span> section above, and are the maximum time between downloads of data.  For prices, only the smallest historical data is retrieved and updated into the local
+* **Update Frequencies** are set in set in the <span style="color:red">(D) Update frequencies</span> section above, and are the maximum time between downloads of data.  For prices, only the smallest historical data is retrieved and updated into the local
 dataset if they are older than the time specified[^1].  Historical earnings estimates are fuller redownloaded if they are older
 than the number of days specified.
 
 * The results of each call to the Alphavantage API can optionally be stored in a **Dump directory**.  The purpose of this is to allow users to "scrape" their thoughts, analyses, etc. on a per-call basis.  Please be aware that this does increase the time spent on each command issued. That directory is set in Dump Directory (in the  
-<span style="color:red">(C) Dump data:</span> section above) where data is stored as a named (by function call name) list of `data.tables()`.  
+<span style="color:red">(D) Dump data:</span> section above) where data is stored as a named (by function call name) list of `data.tables()`.  
 
 The options associated with the dumping are given below:
 
@@ -76,7 +79,7 @@ More detail on this feature is in the [Data Vignette](https://derekholmes0.githu
 
 ## Non-analytic Options
 
-Non analytic features are set as check boxes in  <span style="color:red">options section D</span>, and are described in the following table.  Note that any changes made only take effect when the  <span style="background-color: #003366; color: #FFFFFF;">Set Opts</span> button is pressed.  
+Non analytic features are set as check boxes in  <span style="color:red">options section C</span>, and are described in the following table.  Note that any changes made only take effect when the  <span style="background-color: #003366; color: #FFFFFF;">Set Opts</span> button is pressed.  
 
 |Field|Description |
 |:-------:|:------------------|
@@ -88,6 +91,8 @@ Non analytic features are set as check boxes in  <span style="color:red">options
 |showWarnings|Suppress warnings from other packages (e.g. ggplot2)|
 |useAbbreviations|Abbreviate Ticker Names, dropping superfluous words in title|
 |allDaysOnGraph|Show non-equity business days if relevant[^2] on dygraphs|
+|useLLM|Attach an LLM instance (not implmented/planned for v 1.0)|
+|hidepw|Hide User Keys: If set, user keys cannot be edited|
 
 [^2]:This matters, e.g. when plotting a 24hr asset (e.g. Cryptocurrencies) with equities. If selected, there will be noticeable gaps in
 the series of assets that aren't trading when the 24hr asset is.
@@ -159,7 +164,7 @@ package, you can also add to timeseries:
 
 As an example of how to use those events, here is a graph of JPM and XLF, with earnings surprise events:
 
-![earn_on_gpi.jpg](img/earn_on_gpi.jpg)
+![Earnings on GPI graph](img/earn_on_gpi.jpg)
 
 [^1]:Live data is always retrieved if the option to do so is set in the <span style="color:red">options section D</span>
 

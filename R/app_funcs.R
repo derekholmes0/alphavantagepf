@@ -100,7 +100,7 @@ av_misc <- function(todo,rv) {
     ntoget <- as.numeric(todolist[[2]])
     return(list("CMD"="clear:"))
   }
-  if( nrow(cmdhistlist)<=0 ) {
+  if( nrow(the_av$cmdhist)<=0 ) {
     quick_message("No COmmands Captured yet")
     return(list())
   }
@@ -228,6 +228,7 @@ av_earnest <- function(todo,rv) {
 #
 av_scat <- function(todo,rv) {
   x_close=y_close=NULL
+  out <- list()
   todolist <- s(toupper(todo),"[ ]+",pad=1)
   func_details <- the_av$avsh_funcs[runcode==todolist[[1]],]
   rb <- find_rebasecode(todolist[[1]],rv$dtstr_hist)
@@ -240,15 +241,29 @@ av_scat <- function(todo,rv) {
     combdta<-combdta[,let(x_close=100*x_close/first(x_close), y_close=100*y_close/first(y_close)), by=.(symbol)]
   }
   #etnafill(combdta,type="locf",cols=s("x_close;y_close"),by=.(symbol))
-  combdta <- combdta[,let(x_logrtn=c(0,diff(log(x_close),1)),y_logrtn=c(0,diff(log(y_close),1))),by=.(symbol)]
+  combdta <- combdta[,let(x_logrtn=c(0,10000*diff(log(x_close),1)),y_logrtn=c(0,10000*diff(log(y_close),1))),by=.(symbol)]
   outscat1<- fg_scatplot(combdta,"y_close ~ x_close + color:symbol + doi:recent + point:label",
                          type="lmnoeqn",tsize=5,axislabels=paste0("PX ",s(rv$istr2)[[1]],";PX (Line 1)"),
                          title="Px vs Px")
+  ffor <- "y~x+0"
+  ttitle <- "Rtn (bp) vs Rtn (bp)"
+  if(is.finite(pctilebreak<-as.numeric(todolist[2]))) {
+    if( !between(pctilebreak,0,1) ) {
+      quick_message("istr1","Percentile breaks must be between 0 and 1",color="red")
+    }
+    else {
+      knots <- round(quantile(combdta$x_logrtn,c(pctilebreak,1-pctilebreak),na.rm=T),2)
+      ffor  <- paste0("y~splines::bs(x,knots=c(",paste(knots,collapse=","),"),degree=1)+0")
+      ttitle <- paste0("Rtn (bp) vs Rtn (bp) w knots at ",100*pctilebreak," ",rv$istr2,"pctile bp returns")
+    }
+  }
   outscat2<- fg_scatplot(combdta,"y_logrtn ~ x_logrtn + color:symbol + doi:recent + point:label",
-                         type="lm",tsize=5,axislabels=paste0("rtn ",s(rv$istr2)[[1]],";rtn (Line 1)"),
-                         title="rtn vs rtn")
-  out=list("DSCAT1"=patchwork::wrap_plots( outscat1,outscat2,ncol=2))
-  avsh_set_tabtitle("Scatter")
+                         type="lm",tformula=formula(ffor),tsize=5,axislabels=paste0("rtn ",s(rv$istr2)[[1]],";rtn (Line 1)"),
+                         title=ttitle,returnregresults=TRUE)
+  out[["GT1"]] <- outscat2[[2]] |> gt.avtheme(themeset="activeregression",rv$assetline, rv$sigpct)
+  #out[["SCAT1"]] <- patchwork::wrap_plots( outscat1,outscat2[[1]],ncol=2)
+  out[["SCAT1"]] <- outscat1
+  out[["SCAT2"]] <- outscat2[[1]]
   return(out)
 }
 

@@ -58,7 +58,7 @@ av_runShiny()
 When [av_runShiny()](https://derekholmes0.github.io/alphavantagepf/reference/av_runShiny.html) 
 is first run, the following screen will be shown, with the <span style="border: 1px solid #000000; padding: 2px 6px;">AVOPTS</span> tab selected.
 
-Before using, the app needs to ensure that[Alpha Vantage API](https://www.alphavantage.co/) permissions are set up.  **The development of this app
+Before using, the app needs to ensure that [Alpha Vantage API](https://www.alphavantage.co/) permissions are set up.  **The development of this app
 assumes the lowest (i.e. cheapest) real-time permissionings.**  Better data may be obtained for some uses with higher-frequency permissionings (e.g. Realtime
 option quotes), but are not used currently.  Use with delayed data may (as of v0.8.4) break some commands.
 
