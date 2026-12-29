@@ -12,23 +12,32 @@ persistently in a file ()`avpf_constants.RD`) within a cache directory
 chosen by `tools::R_user_dir("alphavantagepf", which = "cache")`. Data
 itself is stored in the same directory unless a **Cache data directory**
 is set up. The options can be categorized within three groups: required
-API options, data management options, and others.
+API options, data management options, and others. The most critical to
+get up and running are in groups **A** and **B** below.
 
 ![Options](img/av_opts_detail.jpg)
 
 Options
 
-[TABLE]
+|         Category         | Description                            |
+|:------------------------:|:---------------------------------------|
+|       A: User Keys       | API keys: Minimal requirement          |
+|       B: Locations       | Data and Code Locations                |
+|        C: Options        | Binary options to control app behavior |
+|      D: AV Capture       | Capture individual calls to API        |
+| E: Data Update Frequency | How often to update prices/earnings    |
 
-### Required API Options
+### Critical API Options
 
 This app is centered around the Alphavantage API, and requires a valid
 API key and entitlement status to function.
 
-|     Field      | Description                                        |
-|:--------------:|:---------------------------------------------------|
-|   av api key   | API key obtained form Alphavantage.                |
-| av entitlement | Entitlement status, either `delayed` or `realtime` |
+| Required? | Field | Description |
+|:--:|:--:|:---|
+| Y | av_key | API key obtained form Alphavantage. |
+| Y | av_entitlement | Entitlement status, either `delayed` or `realtime` |
+| N | Max Request Pace | Request pacing dependent on your pricing tier. |
+| N | FRED_key | US FRED data key, needed for option calcs |
 
 ### Data Management Options
 
@@ -40,7 +49,7 @@ directory** is set.
   can be set as above to a more user friendly location (e.g. `c:/t/avsh`
   as above). Earnings data is stored in the same directory.
 
-- **Update Frequencies** are set in set in the (B) Update frequencies
+- **Update Frequencies** are set in set in the (D) Update frequencies
   section above, and are the maximum time between downloads of data. For
   prices, only the smallest historical data is retrieved and updated
   into the local dataset if they are older than the time specified[^1].
@@ -52,7 +61,7 @@ directory** is set.
   to “scrape” their thoughts, analyses, etc. on a per-call basis. Please
   be aware that this does increase the time spent on each command
   issued. That directory is set in Dump Directory (in the  
-  (C) Dump data: section above) where data is stored as a named (by
+  (D) Dump data: section above) where data is stored as a named (by
   function call name) list of `data.tables()`.
 
 The options associated with the dumping are given below:
@@ -64,7 +73,7 @@ Vignette](https://derekholmes0.github.io/alphavantagepf/articles/ShinyApp_3_Data
 
 ### Non-analytic Options
 
-Non analytic features are set as check boxes in options section D, and
+Non analytic features are set as check boxes in options section C, and
 are described in the following table. Note that any changes made only
 take effect when the Set Opts button is pressed.
 
@@ -156,9 +165,9 @@ set of options.
 As an example of how to use those events, here is a graph of JPM and
 XLF, with earnings surprise events:
 
-![earn_on_gpi.jpg](img/earn_on_gpi.jpg)
+![Earnings on GPI graph](img/earn_on_gpi.jpg)
 
-earn_on_gpi.jpg
+Earnings on GPI graph
 
 [^1]: Live data is always retrieved if the option to do so is set in the
     options section D

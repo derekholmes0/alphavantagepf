@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2701</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2702</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -235,8 +235,9 @@ av_one_px(SOFR  @ userdata) userdata
 NULL
 &gt; </code></pre>
 <p>Note that SOFR rates are used as risk free rates for purposes of
-calculating forwards prices. The data calculated can be retrieved using
-(e.g.):</p>
+calculating forwards prices. They are retrieved from FRED using <a href="https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.html">av_add_FRED()</a>,
+which <strong>requires a FRED key to be set</strong> in the <span style="border: 1px solid #000000; padding: 2px 6px;">AVOPTS</span>
+tab.</p>
 <pre><code>&gt; av_load_shinydata("iv")[symbol=="QQQ" &amp; ts==max(ts),]
          ts expcode moneyn strike    iv symbol
      &lt;Date&gt;  &lt;char&gt; &lt;fctr&gt;  &lt;num&gt; &lt;num&gt; &lt;char&gt;
@@ -247,6 +248,47 @@ calculating forwards prices. The data calculated can be retrieved using
 <div class="section level3">
 <h3 id="analytics-available">Analytics available<a class="anchor" aria-label="anchor" href="#analytics-available"></a>
 </h3>
+<p>The following functions which use the precalculated data are
+available from within the app. If necessary calculations have not been
+performed, a message will be shown in the app to indicate so.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="66%">
+</colgroup>
+<thead><tr class="header">
+<th align="center">AV Function</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="center"><code>GPIV</code></td>
+<td align="left">Time series plot of calculated constant maturity
+implied volatilities</td>
+</tr>
+<tr class="even">
+<td align="center"><code>GPIVN</code></td>
+<td align="left">Time series plot of nearest options to a given
+delta</td>
+</tr>
+<tr class="odd">
+<td align="center"><code>GPIVS</code></td>
+<td align="left">Spread of two implied volatility time series</td>
+</tr>
+<tr class="even">
+<td align="center"><code>IVTS</code></td>
+<td align="left">Last download term strucure of volatilities</td>
+</tr>
+<tr class="odd">
+<td align="center"><code>OINV</code></td>
+<td align="left">Summary of available option data, by symbol</td>
+</tr>
+<tr class="even">
+<td align="center"><code>OLAST</code></td>
+<td align="left">Last full option download for a given ticker</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

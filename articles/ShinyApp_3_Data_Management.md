@@ -115,6 +115,17 @@ av_add_px(ffdta)
 In this case where the `assettypes` argument is not used, the source
 (`user`) and symbol (`symbol`) are inferred from the input data.
 
+An easier way to get rates or common economic time series may be to
+download them directly from the FRED database using
+[av_add_FRED()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.html),
+which **requires a FRED key to be set in `AVOPTS` tab** For example, US
+Credit spreads can be downloaded using
+
+``` r
+
+av_add_FRED("BAMLC0A0CM",symbol="JULI_Z")
+```
+
 - A list of Equity, ETF, currency, crypto[^2] or available index[^3]
   symbols. For example,
 

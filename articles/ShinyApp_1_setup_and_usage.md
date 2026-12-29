@@ -60,7 +60,7 @@ When
 is first run, the following screen will be shown, with the AVOPTS tab
 selected.
 
-Before using, the app needs to ensure that[Alpha Vantage
+Before using, the app needs to ensure that [Alpha Vantage
 API](https://www.alphavantage.co/) permissions are set up. **The
 development of this app assumes the lowest (i.e. cheapest) real-time
 permissionings.** Better data may be obtained for some uses with

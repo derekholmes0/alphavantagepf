@@ -180,8 +180,9 @@ create/update a internal table `iv` with
     > 
 
 Note that SOFR rates are used as risk free rates for purposes of
-calculating forwards prices. The data calculated can be retrieved using
-(e.g.):
+calculating forwards prices. They are retrieved from FRED using
+[av_add_FRED()](https://derekholmes0.github.io/alphavantagepf/reference/av_add_FRED.html),
+which **requires a FRED key to be set** in the AVOPTS tab.
 
     > av_load_shinydata("iv")[symbol=="QQQ" & ts==max(ts),]
              ts expcode moneyn strike    iv symbol
@@ -191,3 +192,16 @@ calculating forwards prices. The data calculated can be retrieved using
      2026-11-06   CMO_1    P25    660 0.293    QQQ
 
 ### Analytics available
+
+The following functions which use the precalculated data are available
+from within the app. If necessary calculations have not been performed,
+a message will be shown in the app to indicate so.
+
+| AV Function | Description |
+|:--:|:---|
+| `GPIV` | Time series plot of calculated constant maturity implied volatilities |
+| `GPIVN` | Time series plot of nearest options to a given delta |
+| `GPIVS` | Spread of two implied volatility time series |
+| `IVTS` | Last download term strucure of volatilities |
+| `OINV` | Summary of available option data, by symbol |
+| `OLAST` | Last full option download for a given ticker |

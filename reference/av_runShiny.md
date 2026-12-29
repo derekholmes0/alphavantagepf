@@ -25,7 +25,7 @@ A `ShinyAppHandle` object.
 ## Details
 
 Invocation starts Shiny application. See vignettes for full details.
-**On first use**, In the `AVOPTS` tab, fill in the following fields, and
+**On first use**, In the AVOPTS tab, fill in the following fields, and
 hit the "Set Opts" button.
 
 - **AV API Key**: API key obtained from [Alpha

@@ -7,7 +7,7 @@ internal data.
 ## Usage
 
 ``` r
-av_add_FRED(fredsymbol = NULL, symbol = NULL)
+av_add_FRED(fredsymbol = NULL, symbol = NULL, delay = 0)
 ```
 
 ## Arguments
@@ -23,6 +23,10 @@ av_add_FRED(fredsymbol = NULL, symbol = NULL)
   `fredsymbol` with symbol names to be used in AV data. Symbols used
   default to FRED symbols.
 
+- delay:
+
+  (default: 0) delay between each call to FRED
+
 ## Value
 
 Nothing
@@ -31,7 +35,7 @@ Nothing
 
 Add FRED DATA
 
-Requires the user key `FRED_key `to be set in `AVOPTS` page
+Requires the user key `FRED_key `to be set in AVOPTS page
 
 ## See also
 

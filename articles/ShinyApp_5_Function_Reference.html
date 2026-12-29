@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">alphavantagepf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2701</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2702</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,18 +87,110 @@ functions are self-evident from the documentation or help strings.</p>
 <div class="section level2">
 <h2 id="ease-of-use-functions">Ease of Use Functions<a class="anchor" aria-label="anchor" href="#ease-of-use-functions"></a>
 </h2>
+<p>Functions which can help keep track of your thought processes. Each
+command run is saved for future reference:</p>
+<table class="table">
+<thead><tr class="header">
+<th align="center">Function</th>
+<th align="center">Options</th>
+<th align="left">Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="center">AV.H</td>
+<td align="center">grepstr</td>
+<td align="left">Summary of available functions</td>
+</tr>
+<tr class="even">
+<td align="center">AV.HIST</td>
+<td align="center"></td>
+<td align="left">History of asset-specific commands run</td>
+</tr>
+<tr class="odd">
+<td align="center">AV.R</td>
+<td align="center">nitem</td>
+<td align="left">Recall a specific recent command to the command
+line</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
 <h2 id="graphing-functions">Graphing Functions<a class="anchor" aria-label="anchor" href="#graphing-functions"></a>
 </h2>
+<p>Most of the graphing options are self explanatory. A few notes:</p>
+<ul>
+<li>Ending commands with a “2” are meant to place a graph below the most
+recently generated graph without a “2”</li>
+<li>
+<em>RV</em>
+<ul>
+<li>This command produces a set of graphs designed to understand the
+relative behaviors of assets on the main line against a
+counterasset.</li>
+</ul>
+</li>
+<li>
+<em>SCAT</em>
+<ul>
+<li>
+<code>SCAT 0.2</code> will (for example) produce a scattperplot of
+returns with a piecewise linear regression, with each slope determined
+in three categories: X axis returns below the 20th percentile of all
+returns, X axis returns above the 80th percentile of returns, and all
+others.</li>
+</ul>
+</li>
+<li>
+<em>SEAS</em>
+<ul>
+<li>
+<code>SEAS qtr</code> will produce (for example) a quyarterly
+seasonality graph. If the number of categories (seasonal periods) are
+high, hexplots will be used instead. See <a href="https://github.com/derekholmes0/FinanceGraphs" class="external-link">FinanceGraphs</a>
+for further details.</li>
+</ul>
+</li>
+<li>
+<em>GV</em>
+<ul>
+<li>Historical Volatility calculations are performed using the
+<code><a href="https://rdrr.io/pkg/TTR/man/volatility.html" class="external-link">TTR::volatility</a></code> function with parameters taken from the
+<code>Histvolparams</code> field in <span style="border: 1px solid #000000; padding: 2px 6px;">AVOPTS</span>. The
+default is to use the Yang Zhang formula which uses open, high, low and
+close values. with a 20 day window and a 252 period year.</li>
+<li>Relative volatlities vs a counterasset is slwo</li>
+</ul>
+</li>
+</ul>
 </div>
 <div class="section level2">
-<h2 id="earnings-functions">Earnings Functions<a class="anchor" aria-label="anchor" href="#earnings-functions"></a>
+<h2 id="equity-specific-functions">Equity Specific Functions<a class="anchor" aria-label="anchor" href="#equity-specific-functions"></a>
 </h2>
+<ul>
+<li>
+<em>DES</em>
+<ul>
+<li>
+<strong>Note that two tabs are used</strong>: <span style="border: 1px solid #000000; padding: 2px 6px;">MAIN</span> for
+equities and <span style="border: 1px solid #000000; padding: 2px 6px;">ETF</span> for
+ETFs</li>
+</ul>
+</li>
+<li>
+<em>DIV</em>
+<ul>
+<li>Function <em>DVD</em> is an alias for the same analysis.</li>
+</ul>
+</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="options-functions">Options Functions<a class="anchor" aria-label="anchor" href="#options-functions"></a>
 </h2>
+<ul>
+<li>See Separate Options vignette.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
