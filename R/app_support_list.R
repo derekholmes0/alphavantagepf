@@ -16,10 +16,12 @@ avsh_quick_message <- function(this_message,eval=TRUE,color="#1f78b4") {
   if(eval) {  the_av$user_feedback <- this_message }
 }
 
-quick_message <- function(this_message="",eval=TRUE,color="#1f78b4",wh="istr1", session = shiny::getDefaultReactiveDomain()) {
+# Not working, plan B
+quick_message <- function(this_message="",eval=TRUE,color="#1f78b4",wh="msg", session = shiny::getDefaultReactiveDomain()) {
   shinyFeedback::hideFeedback(inputId=wh, session=session)
   if(nchar(this_message)>0 & eval==TRUE) {
-    this_message <- paste0("<small>",this_message,"</small>")
+    the_av$user_feedback <- this_message
+    #this_message <- paste0("<small>",this_message,"</small>")
     shinyFeedback::showFeedback(inputId=wh, text=this_message,color=color)
   }
   return(eval)
@@ -157,7 +159,6 @@ dump_userkeys <- function(inkey=NULL) {
   }
   return(tortn)
 }
-
 
 #'
 #' @rdname av_state_interface

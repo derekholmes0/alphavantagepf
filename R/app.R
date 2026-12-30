@@ -1,6 +1,7 @@
 #source("./R/utilities.R")
-tver<-"0.9.2701" # Should match DESCRIPTION
+tver<-"0.9.271" # Should match DESCRIPTION
 
+# 0.9.271: AV.RELOAD, GS GSI
 # 0.9.2702: Fixed restore data on every call, doc update
 # 0.9.27: av_add_FRED()
 # 0.9.26: Move all keys to the_av$userkeys
@@ -71,11 +72,12 @@ av_make_ui <- function() {
           fluidRow(
             column(width=8,
                    fluidRow(
-                   div(class = "enter-submit", textInput("istr1", paste("AVShiny",tver), the_av$inpline1,width='100%'))),
+                   #div(class = "enter-submit", textInput("istr1", paste("AVShiny",tver), the_av$inpline1,width='100%'))),
+                    div(class = "enter-submit", textInput("istr1", "", the_av$inpline1,width='100%'))),
                    div(class = "msgcopy", textOutput("msg"))
             ),
             column(width=2,selectizeInput("assetgp_list","AssetGroups",c("AssetListnm"="", c("",sort(unique(the_av$assetgroups$listnm)))),size="80%",options=list(create=TRUE))),
-            column(width=2,selectInput("ag_state","",c("--","Expand","Save","Delete"),size=4,selectize=FALSE)),
+            column(width=2,selectInput("ag_state",paste("AVShiny",tver),c("--","Expand","Save","Delete"),size=4,selectize=FALSE)),
           ),
           fluidRow(
             tabsetPanel(id="inTabset",selected=the_av$starttab,
@@ -366,7 +368,6 @@ av_make_server <- function() {
       parse_inpline(toupper(rv$istr1))  # NEw 26-08-15: Expand assetgrouplists
       rv <- c(rv,setNames(list(todo,todofunc,todoargs,assetline), s("todo;todofunc;todoargs;assetline"))) # Augment rv
       # out for Production, IN for testing
-      out[["MSG"]]<- rv$istr1_enter
       runfunc_set <-  the_av$avsh_funcs[runcode==todofunc,]
       #cAssign("todo;todofunc;rv;todoargs;assetline;runfunc_set",silent=FALSE)
       quick_message(fifelse(nrow(runfunc_set)<=0,paste(">",todo,"<:Invalid function"),""))
@@ -380,6 +381,17 @@ av_make_server <- function() {
       rv$seriesnm <- av_set_defaults("seriesnm", fifelse(grepl("useTotRtn",the_av$logopts),"adjusted_close","close"))
       avsh_set_tabtitle(makefocus=FALSE)
 
+      # Reload code:
+      if(grepl("^av.reload",todo, ignore.case=T)) {
+        t_runcode <- s(c(todo,"GP"),"[ ]+",rtn=2)
+        fn_func <- the_av$avsh_funcs[runcode==toupper(t_runcode),]$func_name
+        fn_loc <-  utils::getSrcFilename(get(fn_func), full.names = TRUE)
+        message_if_red(TRUE," >> Reloading(",t_runcode," in ",fn_func, " from  ", fn_loc)
+        reload_funcs(fn_func, fn_loc)
+        return()
+      }
+
+      # Find Functions
       tenv <- thisenv
       if( runfunc_set$func_src=="user" ) { tenv <-  .GlobalEnv }
       if( !exists(runfunc_set$func_name,envir=tenv)) {
@@ -390,7 +402,8 @@ av_make_server <- function() {
       if( length(lazy_load <- intersect(s(runfunc_set$data_req), s(avsd$defaults[var=="fn_list_lazy",]$value_str)) )>0) {
         restore_avs_state("lazy",lazyloadnames=lazy_load)
       }
-      # ---- General Magick here:
+
+      # ----------------------------------------------------------------------------  General Magick here:
       outres <- do.call(runfunc_set$func_name, list(todo,rv), envir=tenv)
       # -----
       # Commands returned
@@ -418,6 +431,8 @@ av_make_server <- function() {
       torend <- torend[outname %in% names(out),displayed:=TRUE][inclass=="dygraphs",displayheight:=fifelse(displayed,"400px","0px")]
       av_set_defaults("outcopy",out)
       av_set_defaults("renderset",torend)
+      out[["MSG"]]<- paste(rv$istr1_enter, ifelse(nchar(the_av$user_feedback)>0," <<<< ",""), the_av$user_feedback)
+
       mapply( \(outnm,innm,intype) {
         local({
           output[[outnm]]<-switch(gsub("::","",intype),
@@ -432,6 +447,7 @@ av_make_server <- function() {
       # Dygraph heights tricky.
       output$dy1_container <- renderUI({ dygraphOutput("dy1", height= torend[ui_out=="dy1",]$displayheight) })
       output$dy2_container <- renderUI({ dygraphOutput("dy2", height= torend[ui_out=="dy2",]$displayheight) })
+
       updateTabsetPanel(session,"inTabset",selected=the_av$starttab)
       save_avs_state("the,nonpx",msg="RUNLN") # Fixes cmlist not getting saved
       updateTextInput("istr1",value="",session=session)

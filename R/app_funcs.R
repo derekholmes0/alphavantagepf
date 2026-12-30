@@ -85,6 +85,7 @@ av_dumprv <- function(todo,rv) {
   return(list(tortn |> gt() |> gt.basetheme(sizepct=70)))
 }
 
+
 # -----------------------------------------------------------------------
 # FOr the following functions: av.hist
 #
@@ -143,7 +144,13 @@ av_gp <- function(todo,rv) {
                         gt() |> cols_hide(columns=c("ddno","rtnwindow")) |> cols_move_to_start(columns=c("symbol","drawdown_bp")) |>
                         gt.basetheme(digits=0)
     rb$grtitle <- paste0("Drawdowns: ",rb$grtitle)
-
+  }
+  if(grepl("^GS",todolist[[1]])) {
+    if( length(s(rv$assetline))<2 ) { quick_message(" Spreads Need two assets");  return() }
+    spr_dt <- data.table(symbol=s(rv$assetline)[1:2], wt=c(1,-1),wtc=c("","-"))
+    toplot2 <- spr_dt[toplot[[1]],on=.(symbol)][,.(timestamp,.SD*wt),.SDcols=s("open;high;low;close;adjusted_close;volume")]
+    symbname <- paste(spr_dt$wtc,spr_dt$symbol,collapse="",sep="")
+    toplot[[1]] <- toplot2[,lapply(.SD,sum),by=.(timestamp),.SDcols=s("open;high;low;close;adjusted_close;volume")][, symbol:=symbname][]
   }
   out=list()
   if( nrow(toplot[[1]])>0) {
@@ -325,16 +332,18 @@ av_des <- function(todo,rv) {
   this_symset <- form_symset(s(rv$assetline))
   if( length(eqset <- this_symset[type=="Equity",]$symbol)>0 ) {
     eqdt <- rbindlist(lapply(eqset, \(x) av_get_pf(x,"OVERVIEW")))  |> setnames("field","variable",skip_absent=TRUE)
-    eqdt <- eqdt |> save_av_data("OVERVIEW")
-    olist <- avsd$overviewlist[,variable:=EquityName][]
-    eqdta <- olist[eqdt,on=.(variable)][source=="av",]
-    eqdta <- eqdta[order(catprio,prio)][,.(category,symbol,catprio,prio,variable,value,format,value_num)]
-    eqdta_2 <- copy(eqdta)[variable=="Description",value:="See Below"]
-    toplot <- dcast(eqdta_2[order(catprio,prio)], catprio+prio+category + variable+format ~ symbol, value.var="value")
-    toplot <- toplot[,imp:=fifelse(grepl("green|yellow|bold",format),"imp","")]
-    setcolorder(toplot,"imp",after="category")
-    out[["GT1"]] <-  toplot |> gt.avtheme(themeset="eqdesc1")
-    out[["GT2"]] <-  eqdta[variable=="Description",.(symbol,desc=value)] |> gt() |> gt.basetheme(sizepct=70)
+    if( !quick_message("Equity appears to be delisted or no longer valid", eval=(nrow(eqdt)<=0)) )  {
+      eqdt <- eqdt |> save_av_data("OVERVIEW")
+      olist <- avsd$overviewlist[,variable:=EquityName][]
+      eqdta <- olist[eqdt,on=.(variable)][source=="av",]
+      eqdta <- eqdta[order(catprio,prio)][,.(category,symbol,catprio,prio,variable,value,format,value_num)]
+      eqdta_2 <- copy(eqdta)[variable=="Description",value:="See Below"]
+      toplot <- dcast(eqdta_2[order(catprio,prio)], catprio+prio+category + variable+format ~ symbol, value.var="value")
+      toplot <- toplot[,imp:=fifelse(grepl("green|yellow|bold",format),"imp","")]
+      setcolorder(toplot,"imp",after="category")
+      out[["GT1"]] <-  toplot |> gt.avtheme(themeset="eqdesc1")
+      out[["GT2"]] <-  eqdta[variable=="Description",.(symbol,desc=value)] |> gt() |> gt.basetheme(sizepct=70)
+    }
   }
   # tab_style(eval(parse(text=fm31)),eval(parse(text=fm32)))
   if( length(eqset <- this_symset[type=="ETF",]$symbol)>0 ) {
@@ -625,3 +634,17 @@ av_seasonality <- function(todo,rv) {
   out<-list("SCAT1"= fg_seasonalstudy(toplot,yvar="close",seasonaldateset = events,seasonaltype=seas_pd, normalize="index",projectfwd="mean",title=gtitle))
   return(out)
 }
+
+
+reload_funcs <- function(fnname="av_gp", file = "./R/app_funcs.R") {
+    ns <- asNamespace("alphavantagepf")
+    tmp <- new.env(parent = ns)   # new code can still see package internals
+    message(" > fnname = ",fnname, " file = ",file)
+    sys.source(file, envir = tmp, keep.source = TRUE)
+    for (nm in intersect(c(fnname), ls(tmp, all.names = TRUE))) {
+        if (exists(nm, envir = ns, inherits = FALSE)) {
+          utils::assignInNamespace(nm, get(nm, envir = tmp), ns = "alphavantagepf")
+          message_if_red(TRUE,">>>>>>>>>>>>> AV_RELOAD: replaced ", nm, " <<<<<<<<<<<<<<<<<<< at ",Sys.time())
+        }
+    }
+  }

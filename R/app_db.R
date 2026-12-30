@@ -476,7 +476,7 @@ save_avs_state <- function(todo="all",msg="", alt_fst_set=NULL, ts_update=TRUE) 
     shortmsg <- paste(shortmsg,"const")
   }
   msg_out <- paste0("Save State (",todo,") or (",shortmsg,") from '",msg,"' at ",format(Sys.time(),"%d-%H:%M%:S"))
-  message_if_green(verbosity("all|state"),msg_out)
+  message_if_green(verbosity("state"),msg_out)
   return(msg_out)
 }
 

@@ -9,10 +9,13 @@ MISC,AV.INPUTS,avsh,av_dumprv,,,main,,,,Summary of input values,
 MISC,AV.INV,avsh,av_inventory,,grepstr,main,,,,All Data Inventory,
 MISC,AV.EQINV,avsh,av_inventory,,grepstr,main,,,,Equity/ETF inventory,
 MISC,AV.TICKERS,avsh,av_inventory,,grepstr,main,,,,Available Index and Crypt tickers,
+MISC,AV.RELOAD,avsh,av_reload,,fnname=av_gp,main,,,,Reload a function,
 MISC,S,avsh,av_search,searchstring,"checkav, name=,type=",main,,,tickerlist,Search for Ticker (See notes),
 MISC,RM,avsh,av_misc,,,main,,,,Remove Ticker,
 PX,GP,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Prices,
 PX,GPI,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Prices (Rebase),
+PX,GS,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Spreads of first two,
+PX,GSI,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Spreads (rebased) of first two,
 PX,GPLR,avsh,av_gp,,w=-6m::,main,TS1,,pxd,Graph Log Returns,
 PX,GPD,avsh,av_gp,gendatestring,,main,TS1,,pxd,Graph Prices (Rebase at date),GPD -3m::
 PX,GPDD,avsh,av_gp,gendatestring,,main,TS1,,pxd,Graph Drawdowns,GPDD

@@ -31,6 +31,8 @@
 * Implied Volatility functions: `GPIV`, `GPIVN`, `GPIVS`, `IVTS`, `OINV`
 * Drawdowns graphing `GPDD` (Needs latest version of [FinanceGraphs](https://github.com/derekholmes0/FinanceGraphs) )
 * Dividends changed to `DVD`, includes Dividend return
+* Reload a function: `AV.RELOAD`
+* Spreads: `GS`, `GSI`
 
 ## New Features: External Functions 
 
